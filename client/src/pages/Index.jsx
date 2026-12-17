@@ -29,7 +29,7 @@ const Index = () => {
         position: 1,
         item: {
           "@type": "SoftwareSourceCode",
-          name: "smartTable",
+          name: "TimeTableIQ",
           codeRepository: "https://github.com/Rishi9822/TimeTable_Organizer",
           programmingLanguage: "JavaScript",
         },

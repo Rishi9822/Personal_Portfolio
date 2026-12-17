@@ -8,7 +8,7 @@ const projects = [
   {
     id: 1,
     number: "01/03",
-    title: "smartTable",
+    title: "TimeTableIQ",
     subtitle: "Multi-Tenant SaaS Timetable Management Platform",
     description: "Production-ready multi-tenant SaaS platform for schools and colleges to generate conflict-free timetables. Built with a subscription-driven architecture (Trial, Standard, Flex), dual-mode data isolation (School & College), role-based access control, and a Super Admin governance system for cross-tenant management and notifications.",
     image: new URL("../assets/Personal1.png", import.meta.url).href,

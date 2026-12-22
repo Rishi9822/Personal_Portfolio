@@ -7,8 +7,8 @@ gsap.registerPlugin(useGSAP);
 const RevealLoader = ({
   text = "WELCOME",
   textSize = "clamp(1.1rem, 5.2vw, 6.25rem)",
-  textColor = "#E6EDF3",
-  bgColors = ["#1F2A38"],
+  textColor = "#EDE6D6",
+  bgColors = ["#1E1B16"],
   staggerOrder = "left-to-right",
   movementDirection = "bottom-up",
   textFadeDelay = 0.8,

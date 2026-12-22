@@ -13,9 +13,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["Syne", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+        sans: ["Bricolage Grotesque", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Gloock", "Iowan Old Style", "Georgia", "serif"],
+        mono: ["Martian Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -43,6 +43,7 @@ export default {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
+        sage: "hsl(var(--sage))",
         hover: {
           DEFAULT: "hsl(var(--hover-bg))",
         },

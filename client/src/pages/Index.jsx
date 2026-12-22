@@ -2,7 +2,6 @@ import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
-import ProfileFaq from "@/components/ProfileFaq";
 import Experience from "@/components/Experience";
 import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
@@ -75,12 +74,11 @@ const Index = () => {
         <ReactLenis root options={{ smoothWheel: true, lerp: 0.08 }}>
           <main className="relative z-10">
             <Hero />
-            <About />
-            <ProfileFaq />
+            <Projects />
             <Experience />
             <Skills />
-            <Projects />
             <Contact />
+            <About />
           </main>
         </ReactLenis>
 

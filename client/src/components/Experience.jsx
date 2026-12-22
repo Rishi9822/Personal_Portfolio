@@ -1,719 +1,88 @@
-import { motion, useScroll, useTransform, useMotionValueEvent, useSpring, useReducedMotion } from "framer-motion";
-import { memo, useRef, useState, useEffect } from "react";
-import { Calendar, MapPin, ExternalLink, Briefcase, ArrowRight, Code, Zap, TrendingUp, Award } from "lucide-react";
-import MagneticButton from "./MagneticButton";
+import { memo } from "react";
+import { ArrowDown } from "lucide-react";
 
-const experiences = [
+import ScrollLinked from "./editorial/ScrollLinked";
+import SectionLabel from "./editorial/SectionLabel";
+import WordReveal from "./editorial/WordReveal";
+
+const resumeUrl = new URL("../assets/Rishi Patel Resume.pdf", import.meta.url).href;
+
+const ROLES = [
   {
-  id: 1,
-  title: "Full-Stack Developer",
-  company: "Freelance",
-  location: "Remote",
-  period: "Jun 2024 - Present",
-  description: "Developed full-stack web applications for clients including business websites, booking systems, and management platforms. Handled complete project lifecycle from requirement analysis and UI design to backend development and deployment.",
-  achievements: [
-    "Built custom web solutions including booking and admin dashboards",
-    "Implemented REST APIs and dynamic data management systems",
-    "Delivered responsive, performance-optimized applications"
-  ],
-  technologies: ["React", "Node.js", "Express.js", "MongoDB", "Tailwind CSS", "JWT", "Git"],
-  link: "#",
-  icon: Code
-},
-{
-  id: 2,
-  title: "Frontend Developer Intern",
-  company: "VirtuNexa",
-  location: "Remote",
-  period: "Jan 2024 - Mar 2024",
-  description: "Completed a task-based frontend development internship focused on building responsive interfaces and implementing modern UI components based on structured project assignments.",
-  achievements: [
-    "Developed multiple UI modules using React and modern CSS practices",
-    "Improved component reusability and code structure",
-    "Successfully delivered assigned tasks within deadlines"
-  ],
-  technologies: ["React", "JavaScript", "HTML", "CSS", "Responsiveness", "Git"],
-  link: "#",
-  icon: Zap
-},
-{
-  id: 3,
-  title: "Web Developer Intern",
-  company: "MotionCut",
-  location: "Remote",
-  period: "Apr 2024 - Jun 2024",
-  description: "Completed a task-based web development internship involving real-world project assignments including website layouts, interactive features, and frontend-backend integration basics.",
-  achievements: [
-    "Built responsive web pages based on given project briefs",
-    "Implemented form validation and interactive UI elements",
-    "Enhanced debugging and problem-solving skills through structured tasks"
-  ],
-  technologies: ["HTML", "CSS", "JavaScript", "Responsiveness", "Git"],
-  link: "#",
-  icon: TrendingUp
-}
+    id: "freelance",
+    title: "Full-Stack Developer",
+    company: "Freelance",
+    location: "Remote",
+    period: "Jun 2024 — Present",
+    current: true,
+    description:
+      "Developed full-stack web applications for clients including business websites, booking systems, and management platforms. Handled complete project lifecycle from requirement analysis and UI design to backend development and deployment.",
+  },
+  {
+    id: "motioncut",
+    title: "Web Developer Intern",
+    company: "MotionCut",
+    location: "Remote",
+    period: "Apr 2024 — Jun 2024",
+    description:
+      "Completed a task-based web development internship involving real-world project assignments including website layouts, interactive features, and frontend-backend integration basics.",
+  },
+  {
+    id: "virtunexa",
+    title: "Frontend Developer Intern",
+    company: "VirtuNexa",
+    location: "Remote",
+    period: "Jan 2024 — Mar 2024",
+    description:
+      "Completed a task-based frontend development internship focused on building responsive interfaces and implementing modern UI components based on structured project assignments.",
+  },
 ];
 
-const seeded = (seed) => {
-  const x = Math.sin(seed * 12.9898) * 43758.5453;
-  return x - Math.floor(x);
-};
+const Experience = () => (
+  <section id="experience" tabIndex="-1" className="ed-section" aria-labelledby="experience-title">
+    <div className="ed-wrap">
+      <SectionLabel index="03" label="Experience" />
 
-const bgParticles = Array.from({ length: 8 }, (_, i) => ({
-  left: 10 + seeded(i + 1) * 80,
-  top: 10 + seeded(i + 11) * 80,
-  driftX: seeded(i + 21) * 40 - 20,
-  duration: 4 + seeded(i + 31) * 3,
-  delay: seeded(i + 41) * 2,
-}));
-
-const timelineParticles = Array.from({ length: 8 }, (_, i) => ({
-  left: 30 + seeded(i + 51) * 60,
-  top: seeded(i + 61) * 100,
-  duration: 3 + seeded(i + 71) * 2,
-  delay: seeded(i + 81) * 2,
-}));
-
-const ExperienceCard = memo(function ExperienceCard({ exp, index, isActive, direction, totalCards, isPerfConstrained }) {
-  return (
-    <motion.div
-      initial={{
-        opacity: 0,
-        y: "calc(-50% + 140px)",
-        x: direction === "left" ? -40 : 40,
-        scale: 0.96,
-      }}
-      animate={{
-        opacity: isActive ? 1 : 0,
-        y: isActive ? "-50%" : "calc(-50% + 120px)",
-        x: isActive ? 0 : direction === "left" ? -40 : 40,
-        scale: isActive ? 1 : 0.96,
-      }}
-      transition={{
-        type: "spring",
-        stiffness: 120,
-        damping: 24,
-        mass: 0.8,
-      }}
-      className={`absolute top-1/2 w-full max-w-lg xl:max-w-xl will-change-transform ${direction === 'left'
-        ? 'left-4 lg:left-12 xl:left-20'
-        : 'right-4 lg:right-12 xl:right-20'
-        } ${isActive ? 'pointer-events-auto z-20' : 'pointer-events-none z-0'}`}
-    >
-      <motion.div
-        className="group relative overflow-hidden rounded-2xl border border-border/50 bg-card/95 p-6 shadow-2xl shadow-background/50 backdrop-blur-xl transition-[border-color,box-shadow,transform] duration-500 lg:p-8"
-        whileHover={isActive ? { 
-          scale: 1.02,
-          boxShadow: "0 25px 50px -10px hsl(var(--primary) / 0.15), 0 0 0 1px hsl(var(--primary) / 0.1)",
-        } : {}}
-        transition={{ type: "tween", ease: [0.25, 0.46, 0.45, 0.94], duration: 0.3 }}
-      >
-        {/* Jawdropping glow behind card */}
-        <div className={`absolute -inset-1 rounded-2xl opacity-0 blur-2xl transition-all duration-700 ${
-          isActive 
-            ? 'opacity-60 bg-gradient-to-r from-primary/30 via-purple-500/30 to-accent/30' 
-            : 'opacity-0'
-        } ${direction === 'left' ? 'bg-gradient-to-r' : 'bg-gradient-to-l'}`} />
-
-        {/* Premium background pattern */}
-        <div className="absolute inset-0 opacity-[0.03]">
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-            }}
-          />
+      <div className="xp-grid">
+        <div className="xp-intro">
+          <WordReveal id="experience-title" text="Shipping since 2024, remote-first." className="ed-h2" />
+          <p className="ed-body">
+            Client work from the first week, plus two internships where I learned to build against
+            a brief and a deadline. Every role below was done remotely.
+          </p>
+          <a className="ed-link" href={resumeUrl} target="_blank" rel="noopener noreferrer">
+            Full résumé (PDF)
+            <ArrowDown size={18} strokeWidth={1.6} aria-hidden="true" />
+          </a>
         </div>
 
-        {/* Animated corner accents */}
-        {isActive && (
-          <>
-            <motion.div
-              className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-primary/50"
-              animate={isPerfConstrained ? undefined : { scale: [1, 1.25, 1] }}
-              transition={isPerfConstrained ? undefined : { duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-              className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-primary/50"
-              animate={isPerfConstrained ? undefined : { scale: [1, 1.25, 1] }}
-              transition={isPerfConstrained ? undefined : { duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-              className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-primary/50"
-              animate={isPerfConstrained ? undefined : { scale: [1, 1.25, 1] }}
-              transition={isPerfConstrained ? undefined : { duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-              className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-primary/50"
-              animate={isPerfConstrained ? undefined : { scale: [1, 1.25, 1] }}
-              transition={isPerfConstrained ? undefined : { duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </>
-        )}
-
-        {/* Premium card number badge */}
-        <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-gradient-to-r from-primary/20 to-accent/20 border border-primary/30 backdrop-blur-sm">
-          <span className="font-mono text-xs text-primary font-bold">
-            {String(index + 1).padStart(2, '0')}/{String(totalCards).padStart(2, '0')}
-          </span>
-        </div>
-
-        {/* Header with enhanced effects */}
-        <div className="flex items-start gap-4 mb-5 pr-16">
-          <motion.div
-            className="p-3 rounded-xl bg-gradient-to-br from-primary/20 via-purple-500/15 to-accent/10 group-hover:scale-110 transition-all duration-300 shadow-lg"
-            whileHover={{ 
-              rotate: 360,
-              boxShadow: "0 10px 25px -5px hsl(var(--primary) / 0.3)"
-            }}
-            transition={{ duration: 0.6 }}
-          >
-            <Briefcase className="w-6 h-6 text-primary" />
-          </motion.div>
-
-          <div className="flex-1">
-            <h3 className="text-xl lg:text-2xl font-display font-bold mb-2 group-hover:text-primary transition-all duration-300">
-              {exp.title}
-              {isActive && (
-                <motion.div
-                  className="inline-block ml-2 w-2 h-2 bg-primary rounded-full"
-                  animate={isPerfConstrained ? undefined : { scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }}
-                  transition={isPerfConstrained ? undefined : { duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                />
-              )}
-            </h3>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-sm">
-              <span className="font-semibold text-foreground">
-                {exp.company}
-              </span>
-              <span className="hidden sm:inline text-primary">•</span>
-              <div className="flex items-center gap-1 text-muted-foreground">
-                <MapPin className="w-3 h-3" />
-                <span>{exp.location}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Period with enhanced styling */}
-        <div className="flex items-center gap-2 mb-4">
-          <motion.div
-            className="p-1.5 rounded-lg bg-gradient-to-br from-primary/15 to-accent/10 shadow-md"
-            whileHover={{
-              scale: 1.1,
-              boxShadow: "0 5px 15px -3px hsl(var(--primary) / 0.3)"
-            }}
-            transition={{ duration: 0.2 }}
-          >
-            <Calendar className="w-4 h-4 text-primary" />
-          </motion.div>
-          <span className="font-mono text-primary text-sm font-medium">{exp.period}</span>
-        </div>
-
-        {/* Description */}
-        <p className="text-muted-foreground mb-5 leading-relaxed text-sm lg:text-base">
-          {exp.description}
-        </p>
-
-        {/* Achievements with enhanced styling */}
-        <div className="mb-5">
-          <h4 className="font-bold mb-3 text-sm flex items-center gap-2">
-          <motion.div
-            className="p-1 rounded-lg bg-gradient-to-br from-primary/15 to-accent/10"
-            animate={isPerfConstrained ? undefined : { rotate: [0, 5, 0] }}
-            transition={isPerfConstrained ? undefined : { duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <Award className="w-4 h-4 text-primary" />
-          </motion.div>
-            Key Achievements
-          </h4>
-          <ul className="space-y-2">
-            {exp.achievements.map((achievement, i) => (
-              <motion.li
-                key={i}
-                className="text-muted-foreground flex items-start gap-2"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.1, duration: 0.5 }}
-              >
-                <motion.div
-                  className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-primary to-accent mt-2 flex-shrink-0"
-                  animate={isPerfConstrained ? undefined : { scale: [1, 1.3, 1] }}
-                  transition={isPerfConstrained ? undefined : { duration: 2, repeat: Infinity, delay: i * 0.2, ease: "easeInOut" }}
-                />
-                <span className="text-sm leading-relaxed">{achievement}</span>
-              </motion.li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Technologies with enhanced hover effects */}
-        <div className="mb-5">
-          <h4 className="font-bold mb-3 text-sm">Technologies</h4>
-          <div className="flex flex-wrap gap-2">
-            {exp.technologies.map((tech, i) => (
-              <motion.span
-                key={tech}
-                className="px-3 py-1.5 rounded-lg text-xs font-mono bg-gradient-to-r from-secondary/50 to-secondary/30 text-foreground/80 border border-border/30 hover:border-primary/50 hover:bg-gradient-to-r hover:from-primary/10 hover:to-accent/10 hover:text-primary transition-all duration-300 cursor-default"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.05, duration: 0.3 }}
-                whileHover={{
-                  scale: 1.05,
-                  y: -2,
-                }}
-              >
-                {tech}
-              </motion.span>
-            ))}
-          </div>
-        </div>
-
-        {/* Enhanced link button */}
-        {exp.link && exp.link !== "#" && (
-          <MagneticButton strength={0.3}>
-            <motion.a
-              href={exp.link}
-              className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors px-4 py-2 rounded-lg bg-gradient-to-r from-primary/10 to-accent/10 hover:from-primary/20 hover:to-accent/20 border border-primary/20 hover:border-primary/40 shadow-lg hover:shadow-xl"
-              whileHover={{ 
-                scale: 1.02, 
-                x: 4,
-                boxShadow: "0 10px 25px -5px hsl(var(--primary) / 0.3)"
-              }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ type: "tween", ease: [0.25, 0.46, 0.45, 0.94], duration: 0.2 }}
-            >
-              <ExternalLink className="w-4 h-4" />
-              View Details
-              <motion.div
-                animate={isPerfConstrained ? undefined : { x: [0, 4, 0] }}
-                transition={isPerfConstrained ? undefined : { duration: 1, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <ArrowRight className="w-4 h-4" />
-              </motion.div>
-            </motion.a>
-          </MagneticButton>
-        )}
-      </motion.div>
-    </motion.div>
-  );
-});
-
-// Mobile card component for normal scrolling
-const MobileExperienceCard = memo(function MobileExperienceCard({ exp, index }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ type: "spring", stiffness: 120, damping: 20, delay: index * 0.1 }}
-      className="relative pl-8 sm:pl-12"
-    >
-      {/* Timeline dot */}
-      <div className="absolute left-0 top-6 w-3 h-3 rounded-full bg-[hsl(var(--timeline))] border-2 border-background z-10" />
-
-      <div className="group p-5 rounded-xl bg-card/80 backdrop-blur-sm border border-border/50 hover:border-primary/30 transition-all">
-        {/* Header */}
-        <div className="flex items-start gap-3 mb-4">
-          <div className="p-2 rounded-lg bg-primary/10">
-            <Briefcase className="w-5 h-5 text-primary" />
-          </div>
-          <div className="flex-1">
-            <h3 className="text-lg font-bold mb-1 group-hover:text-primary transition-colors">
-              {exp.title}
-            </h3>
-            <div className="flex flex-col gap-1 text-sm">
-              <span className="font-semibold text-foreground">{exp.company}</span>
-              <div className="flex items-center gap-1 text-muted-foreground">
-                <MapPin className="w-3 h-3" />
-                <span>{exp.location}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Period */}
-        <div className="flex items-center gap-2 mb-3">
-          <Calendar className="w-3 h-3 text-primary" />
-          <span className="font-mono text-primary text-xs">{exp.period}</span>
-        </div>
-
-        {/* Description */}
-        <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-          {exp.description}
-        </p>
-
-        {/* Technologies */}
-        <div className="flex flex-wrap gap-1.5">
-          {exp.technologies.map((tech) => (
-            <span
-              key={tech}
-              className="px-2 py-1 rounded text-xs font-mono bg-secondary text-foreground/70"
-            >
-              {tech}
-            </span>
+        <ol className="xp-list">
+          {ROLES.map((role) => (
+            <li key={role.id}>
+              <ScrollLinked as="article" className="xp-role">
+                <div className="xp-when">
+                  <span>{role.period}</span>
+                  {role.current ? (
+                    <span className="xp-pill">
+                      <i aria-hidden="true" />
+                      Current
+                    </span>
+                  ) : null}
+                </div>
+                <div>
+                  <h3 className="xp-title">{role.title}</h3>
+                  <p className="xp-org">
+                    {role.company} <span>· {role.location}</span>
+                  </p>
+                  <p className="xp-desc">{role.description}</p>
+                </div>
+              </ScrollLinked>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
-    </motion.div>
-  );
-});
+    </div>
+  </section>
+);
 
-const Experience = () => {
-  const containerRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [progressPercent, setProgressPercent] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(true);
-  const [isLowPerfDesktop, setIsLowPerfDesktop] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
-  const isPerfConstrained = prefersReducedMotion || isLowPerfDesktop;
-  const activeBgParticles = isPerfConstrained ? bgParticles.slice(0, 5) : bgParticles;
-  const activeTimelineParticles = isPerfConstrained ? timelineParticles.slice(0, 5) : timelineParticles;
-
-
-  // SSR-safe responsive detection
-  useEffect(() => {
-    const checkDesktop = () => {
-      const desktop = window.innerWidth >= 1024;
-      setIsDesktop(desktop);
-
-      const cores = navigator.hardwareConcurrency ?? 8;
-      const memory = navigator.deviceMemory ?? 8;
-      const lowPerf = desktop && (cores <= 4 || memory <= 4);
-      setIsLowPerfDesktop(lowPerf);
-    };
-
-    checkDesktop();
-    window.addEventListener('resize', checkDesktop);
-    return () => window.removeEventListener('resize', checkDesktop);
-  }, []);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
-
-  const clampedTimelineProgress = useTransform(scrollYProgress, (v) => Math.max(0, Math.min(1, v)));
-  const smoothTimelineProgress = useSpring(clampedTimelineProgress, {
-    stiffness: 110,
-    damping: 24,
-    mass: 0.7,
-  });
-  const progressHeight = useTransform(smoothTimelineProgress, (v) => `${v * 100}%`);
-  const progressIndicatorTop = useTransform(smoothTimelineProgress, (v) => `${8 + v * 84}%`);
-
-  // Track active experience based on scroll progress with discrete steps
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    const safeLatest = Math.max(0, Math.min(1, latest));
-    setProgressPercent(Math.round(safeLatest * 100));
-
-    const step = 1 / experiences.length;
-    const buffered = step * 0.15;
-
-    const newIndex = Math.min(
-      Math.floor((safeLatest + buffered) / step),
-      experiences.length - 1
-    );
-    if (newIndex >= 0) {
-      setActiveIndex((prev) => (prev !== newIndex ? newIndex : prev));
-    }
-  });
-
-  // Background parallax
-  const bgY = useTransform(scrollYProgress, [0, 1], [0, isPerfConstrained ? -18 : -50]);
-
-  // Mobile/Tablet: Normal scrolling layout
-  if (!isDesktop) {
-    return (
-      <section id="experience" tabIndex="-1" className="py-20 lg:py-28 relative overflow-hidden">
-        {/* Section divider */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-
-        <div className="container">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-display font-bold mb-4">
-              Work <span className="text-gradient">Experience</span>
-            </h2>
-            <p className="text-muted-foreground text-base max-w-xl mx-auto">
-              Transforming ideas into impactful digital solutions.
-            </p>
-          </div>
-
-          {/* Timeline */}
-          <div className="relative max-w-2xl mx-auto">
-            {/* Vertical line */}
-            <div className="absolute left-1.5 top-0 bottom-0 w-0.5 bg-[hsl(var(--timeline)/0.45)]" />
-
-            <div className="space-y-8">
-              {experiences.map((exp, index) => (
-                <MobileExperienceCard key={exp.id} exp={exp} index={index} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  // Desktop: Pinned scroll-snap behavior
-  return (
-    <section id="experience" tabIndex="-1" className="relative">
-      {/* Section divider */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent z-10" />
-
-      {/* Scroll container - height = experiences × 100vh */}
-      <div
-        ref={containerRef}
-        style={{ height: `${experiences.length * 100}vh` }}
-        className="relative"
-      >
-
-        {/* Background with jawdropping parallax and effects */}
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-br from-background via-background/95 to-background"
-          style={{ y: bgY }}
-        >
-          {/* Premium gradient orbs with animation */}
-          <motion.div
-            className="absolute top-20 left-20 w-[600px] h-[600px] bg-gradient-to-br from-primary/8 to-purple-500/6 rounded-full blur-3xl"
-            animate={isPerfConstrained ? undefined : { scale: [1, 1.3, 1], x: [0, 50, 0], y: [0, -30, 0] }}
-            transition={isPerfConstrained ? undefined : { duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.div
-            className="absolute bottom-20 right-20 w-[500px] h-[500px] bg-gradient-to-tr from-accent/8 to-cyan-500/6 rounded-full blur-3xl"
-            animate={isPerfConstrained ? undefined : { scale: [1, 1.4, 1], x: [0, -60, 0], y: [0, 40, 0] }}
-            transition={isPerfConstrained ? undefined : { duration: 10, repeat: Infinity, ease: "easeInOut" }}
-          />
-          
-          {/* Floating geometric shapes */}
-          {activeBgParticles.map((particle, i) => (
-            <motion.div
-              key={i}
-              className="absolute w-2 h-2 rounded-full bg-primary/20"
-              style={{
-                left: `${particle.left}%`,
-                top: `${particle.top}%`,
-              }}
-              animate={isPerfConstrained ? undefined : { y: [0, -30, 0], x: [0, particle.driftX, 0], opacity: [0.1, 0.4, 0.1], scale: [1, 2, 1] }}
-              transition={isPerfConstrained ? undefined : { duration: particle.duration, repeat: Infinity, delay: particle.delay, ease: "easeInOut" }}
-            />
-          ))}
-          
-          {/* Mesh gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-30" />
-        </motion.div>
-
-        {/* Content container */}
-        <div className="relative h-full flex flex-col">
-          {/* Header - fixed at top */}
-          <div className="pt-14 lg:pt-12 pb-6 text-center relative z-20">
-            <motion.h2
-              className="text-4xl lg:text-5xl xl:text-6xl font-display font-bold mb-3"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              Work <span className="text-gradient">Experience</span>
-            </motion.h2>
-            <motion.p
-              className="text-muted-foreground text-lg max-w-xl mx-auto"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              Transforming ideas into impactful digital solutions.
-            </motion.p>
-          </div>
-          {/* Sticky viewport - this is where the magic happens */}
-          <div className="sticky top-0 h-screen overflow-hidden">
-            {/* Main content area - cards and timeline */}
-            <div className="relative h-full flex items-center justify-center">
-              {/* Center timeline - perfectly positioned with highly visible effects */}
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2
-                h-[70vh] w-[120px] z-30">
-                
-                {/* Subtle ambient backdrop for the timeline */}
-                <div className="absolute inset-0 rounded-full bg-[hsl(var(--timeline)/0.07)] blur-2xl" />
-                
-                {/* Animated floating particles for premium feel */}
-                {activeTimelineParticles.map((particle, i) => (
-                  <motion.div
-                    key={i}
-                    className="absolute w-2 h-2 rounded-full bg-[hsl(var(--timeline)/0.35)]"
-                    style={{
-                      left: `${particle.left}px`,
-                      top: `${particle.top}%`,
-                    }}
-                    animate={isPerfConstrained ? undefined : { y: [0, -25, 0], opacity: [0.3, 1, 0.3], scale: [1, 1.8, 1] }}
-                    transition={isPerfConstrained ? undefined : { duration: particle.duration, repeat: Infinity, delay: particle.delay, ease: "easeInOut" }}
-                  />
-                ))}
-
-                {/* Progress line container - fixed height */}
-                <div
-                  className="absolute left-1/2 -translate-x-1/2 top-0 w-[10px] h-[70vh] rounded-full overflow-hidden z-40 bg-border/85 border border-border/80"
-                >
-                  {/* Animated progress fill */}
-                  <motion.div
-                    className="absolute top-0 left-0 w-full rounded-full bg-[hsl(var(--timeline))]"
-                    style={{
-                      height: progressHeight,
-                      boxShadow: "0 0 14px hsl(var(--timeline) / 0.45)",
-                    }}
-                  />
-                </div>
-
-
-                {/* Step dots - perfectly aligned with premium effects */}
-                {experiences.map((_, index) => {
-                  const dotPosition = (index / (experiences.length - 1)) * 100;
-                  const isCompleted = activeIndex >= index;
-                  const isCurrent = activeIndex === index;
-
-                  return (
-                    <motion.div
-                      key={index}
-                      className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 z-50"
-                      style={{ top: `${dotPosition}%` }}
-                    >
-                      {/* Outer ring for active state */}
-                      {isCurrent && (
-                        <motion.div
-                          className="absolute rounded-full border-2 border-[hsl(var(--timeline)/0.7)]"
-                          animate={isPerfConstrained ? undefined : { scale: [1, 1.8, 1], opacity: [1, 0.3, 1] }}
-                          transition={isPerfConstrained ? undefined : { duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                          style={{
-                            width: '30px',
-                            height: '30px',
-                            left: '50%',
-                            top: '50%',
-                            transform: 'translate(-50%, -50%)',
-                          }}
-                        />
-                      )}
-                      
-                      {/* Main dot */}
-                      <motion.div
-                        className={`w-5 h-5 rounded-full border-2 transition-all duration-700 relative ${
-                          isCurrent
-                            ? 'bg-background border-[hsl(var(--timeline))]'
-                            : isCompleted
-                              ? 'bg-[hsl(var(--timeline))] border-[hsl(var(--timeline))]'
-                              : 'bg-background border-border/80'
-                        }`}
-                        style={{
-                          boxShadow: isCurrent
-                            ? '0 0 18px hsl(var(--timeline) / 0.65)'
-                            : isCompleted
-                              ? '0 0 10px hsl(var(--timeline) / 0.45)'
-                              : 'none'
-                        }}
-                        animate={{ scale: isCurrent ? 1.15 : 1 }}
-                        transition={{ type: 'spring', stiffness: 500, damping: 20 }}
-                      >
-                        {isCurrent && (
-                          <div className="absolute inset-[4px] rounded-full bg-[hsl(var(--timeline))]" />
-                        )}
-                        {isCompleted && !isCurrent && (
-                          <div className="absolute inset-[5px] rounded-full bg-background/70" />
-                        )}
-                      </motion.div>
-
-                      {/* Small support stem */}
-                      <div
-                        className="absolute left-1/2 -translate-x-1/2 w-0.5 bg-[hsl(var(--timeline)/0.4)]"
-                        style={{
-                          height: '16px',
-                          top: '-16px',
-                          opacity: isCompleted ? 1 : 0.35,
-                        }}
-                      />
-                    </motion.div>
-                  );
-                })}
-
-                {/* Progress percentage indicator */}
-                <motion.div
-                  className="absolute -right-12 lg:-right-14 -translate-y-1/2 text-[hsl(var(--timeline))] font-mono text-sm font-bold bg-card/95 backdrop-blur-sm px-4 py-2 rounded-full border border-[hsl(var(--timeline)/0.35)]"
-                  style={{ top: progressIndicatorTop }}
-                  animate={isPerfConstrained ? undefined : { opacity: [0.75, 1, 0.75] }}
-                  transition={isPerfConstrained ? undefined : { duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  {progressPercent}%
-                </motion.div>
-              </div>
-
-              {/* Experience cards container */}
-              <div className="absolute inset-0 px-4">
-                {experiences.map((exp, index) => (
-                  <ExperienceCard
-                    key={exp.id}
-                    exp={exp}
-                    index={index}
-                    isActive={activeIndex === index}
-                    direction={index % 2 === 0 ? 'left' : 'right'}
-                    totalCards={experiences.length}
-                    isPerfConstrained={isPerfConstrained}
-                  />
-                ))}
-              </div>
-
-              {/* Step indicators at bottom */}
-              <motion.div
-                className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 z-20"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-              >
-                {/* Progress dots */}
-                <div className="flex items-center gap-2">
-                  {experiences.map((_, index) => (
-                    <motion.div
-                      key={index}
-                      className={`rounded-full transition-all duration-500 ${activeIndex === index
-                        ? 'w-8 h-2 bg-[hsl(var(--timeline))]'
-                        : 'w-2 h-2 bg-border'
-                        }`}
-                      animate={{
-                        scale: activeIndex === index ? 1 : 0.8,
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {/* Counter */}
-                <div className="flex items-center gap-2 ml-4 px-4 py-2 rounded-full bg-card/80 backdrop-blur-sm border border-border/50">
-                  <span className="font-mono text-lg font-bold text-[hsl(var(--timeline))]">
-                    {String(activeIndex + 1).padStart(2, '0')}
-                  </span>
-                  <span className="text-muted-foreground">/</span>
-                  <span className="font-mono text-muted-foreground">
-                    {String(experiences.length).padStart(2, '0')}
-                  </span>
-                </div>
-
-                {/* Scroll hint */}
-                <motion.div
-                  className="flex items-center gap-2 text-muted-foreground text-sm"
-                  animate={isPerfConstrained ? undefined : { opacity: [0.5, 1, 0.5] }}
-                  transition={isPerfConstrained ? undefined : { duration: 2, repeat: Infinity }}
-                >
-                  <span>Scroll</span>
-                  <motion.div
-                    animate={isPerfConstrained ? undefined : { y: [0, 4, 0] }}
-                    transition={isPerfConstrained ? undefined : { duration: 1.5, repeat: Infinity }}
-                  >
-                    &darr;
-                  </motion.div>
-                </motion.div>
-              </motion.div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-export default Experience;
+export default memo(Experience);

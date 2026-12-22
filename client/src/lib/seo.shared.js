@@ -22,7 +22,7 @@ const BASE_DEFAULTS = Object.freeze({
   twitterHandle: "",
   locale: "en_IN",
   language: "en-IN",
-  themeColor: "#0B0F14",
+  themeColor: "#12110E",
   googleSiteVerification: "_wBgAAEYC3tGjoN6upKqxEmTzd_4sghYRzKG7Plr9Q0",
   updatedAt: DEFAULT_UPDATED_AT,
 });

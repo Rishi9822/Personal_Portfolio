@@ -95,10 +95,10 @@ const Hero = () => {
 
   const fxColors = useMemo(
     () => ({
-      text: "rgba(230,237,243,0.92)",
-      overlay: "rgba(11,15,20,0.45)",
-      pageBg: "#0B0F14",
-      stageBg: "#121821",
+      text: "rgba(237,230,214,0.92)",
+      overlay: "rgba(18,17,14,0.45)",
+      pageBg: "#12110E",
+      stageBg: "#1A1814",
     }),
     []
   );

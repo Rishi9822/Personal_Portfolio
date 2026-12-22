@@ -1,6 +1,8 @@
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { useRef, useState, useEffect, useCallback, useMemo, memo } from "react";
-import { ExternalLink, Github, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import SectionLabel from "@/components/editorial/SectionLabel";
+import WordReveal from "@/components/editorial/WordReveal";
 import { TestimonialsCard } from "@/components/ui/testimonials-card";
 import { CANONICAL_URL } from "@/lib/seo";
 
@@ -10,52 +12,55 @@ const projects = [
     number: "01/03",
     title: "TimeTableIQ",
     subtitle: "Multi-Tenant SaaS Timetable Management Platform",
-    description: "Production-ready multi-tenant SaaS platform for schools and colleges to generate conflict-free timetables. Built with a subscription-driven architecture (Trial, Standard, Flex), dual-mode data isolation (School & College), role-based access control, and a Super Admin governance system for cross-tenant management and notifications.",
+    label: "Multi-tenant SaaS timetable platform",
+    summary:
+      "A production-ready platform that lets schools and colleges generate conflict-free timetables. Built on a subscription-driven architecture with a Super Admin layer for cross-tenant governance and notifications.",
+    stats: [
+      ["3 plans", "Trial · Standard · Flex"],
+      ["2 modes", "School & College data isolation"],
+      ["RBAC", "Role-based access + Super Admin"],
+    ],
     image: new URL("../assets/Personal1.png", import.meta.url).href,
     liveUrl: "https://smarttable-management.netlify.app",
     githubUrl: "https://github.com/Rishi9822/TimeTable_Organizer",
-    color: "hsl(var(--muted-foreground))",
-    tags: ["React", "Node.js", "MongoDB", "Express", "SaaS", "Tailwind"]
+    tags: ["React", "Node.js", "Express", "MongoDB", "RBAC"],
   },
   {
     id: 3,
     number: "02/03",
     title: "eArchitect",
     subtitle: "Automated Floor Plan Generator for Irregular Plots",
-    description: "Full-stack intelligent CAD engine automating residential layouts for non-standard polygonal plots. Powered by a Python core using Shapely, recursive BSP, and constraint optimization, it enforces architectural feasibility to achieve 78–91% spatial efficiency. Integrated via FastAPI, React.js, Node.js, and MongoDB.",
+    label: "Automated floor plan generator",
+    summary:
+      "A full-stack CAD engine that automates residential layouts for irregular, non-standard plots. A Python core handles the geometry and constraint optimisation, served to the React front end through FastAPI.",
+    stats: [
+      ["78–91%", "Spatial efficiency achieved"],
+      ["BSP", "Recursive partitioning of the plot"],
+      ["Shapely", "Polygon geometry in the Python core"],
+    ],
     image: new URL("../assets/Personal3.jpg", import.meta.url).href,
     liveUrl: "#",
     githubUrl: "https://github.com/Rishi9822/eArchitect",
-    color: "hsl(var(--muted-foreground))",
-    tags: ["React", "Express", "FAST API", "Node.js", "Tailwind" ]
+    tags: ["React", "Express", "FastAPI", "Node.js", "Tailwind"],
   },
   {
     id: 2,
     number: "03/03",
     title: "Rishi Patel Portfolio",
     subtitle: "Personal Portfolio Website",
-    description: "I built this personal portfolio to showcase my full-stack development skills, scalable system design, and modern UI practices. It highlights my projects, technical stack, and problem-solving approach while focusing on performance, responsiveness, and clean architecture to deliver a smooth and professional user experience.",
+    label: "Personal portfolio website",
+    summary:
+      "The site you are on: a portfolio built to show my full-stack work, with performance, responsiveness and clean architecture as the focus.",
+    stats: [
+      ["SEO", "Generated meta, sitemap & structured data"],
+      ["CSS 3D", "Keyboard and ID badge, no WebGL"],
+      ["Vite", "React, Tailwind and Framer Motion"],
+    ],
     image: new URL("../assets/Personal2.png", import.meta.url).href,
     liveUrl: CANONICAL_URL,
     githubUrl: "https://github.com/Rishi9822/Personal_Portfolio",
-    color: "hsl(var(--muted-foreground))",
-    tags: ["React", "SEO Optimized", "Modern UI", "Tailwind"]
+    tags: ["React", "SEO", "Tailwind", "Framer Motion"],
   },
-  
-  /*
-  {
-    id: 4,
-    number: "04/04",
-    title: "MyBucket",
-    subtitle: "Personal Bucket List Web Application",
-    description: "A personal bucket list application that allows users to create, manage, and track their life goals and aspirations. Users can add new goals, categorize them, set deadlines, and mark them as completed. The app provides a visually appealing interface with progress tracking and motivational features to help users stay inspired and organized in pursuing their dreams. ",
-    image: new URL("../assets/Personal4.png", import.meta.url).href,
-    liveUrl: "#",
-    githubUrl: "https://github.com/Rishi9822/Rishi-Portfolio",
-    color: "hsl(var(--muted-foreground))",
-    tags: ["HTML", "CSS", "JavaScript"]
-  }
-    */
 ];
 
 const clientProjects = [
@@ -89,6 +94,82 @@ const isLowEndClient = () => {
   return cores <= 4 || memory <= 4;
 };
 
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "github.com";
+  }
+};
+
+// One segment per project; fills as that project's slice of the scroll passes.
+const IndexSegment = ({ progress, i, total, active, label, onClick }) => {
+  const fill = useTransform(progress, [i / total, (i + 1) / total], [0, 1]);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="pj-seg"
+      data-active={active || undefined}
+      aria-label={`Show project ${i + 1}: ${label}`}
+      aria-current={active ? "true" : undefined}
+    >
+      <span className="pj-seg-num">{String(i + 1).padStart(2, "0")}</span>
+      <span className="pj-seg-track">
+        <motion.span className="pj-seg-fill" style={{ scaleX: fill }} />
+      </span>
+    </button>
+  );
+};
+
+const ProjectDetails = memo(function ProjectDetails({ project }) {
+  const hasLive = project.liveUrl && project.liveUrl !== "#";
+  const primary = hasLive
+    ? { href: project.liveUrl, label: "View live project" }
+    : { href: project.githubUrl, label: "View source on GitHub" };
+
+  return (
+    <article className="pj-details">
+      <p className="pj-kicker">
+        <span>{project.number.replace("/", " / ")}</span>
+        <span aria-hidden="true">—</span>
+        <span>{project.label}</span>
+      </p>
+
+      <h3 className="pj-title">{project.title}</h3>
+      <p className="pj-summary">{project.summary}</p>
+
+      <dl className="pj-stats">
+        {project.stats.map(([figure, note]) => (
+          <div key={figure} className="pj-stat">
+            <dt>{figure}</dt>
+            <dd>{note}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ul className="pj-tags" aria-label="Technologies">
+        {project.tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+
+      <div className="pj-links">
+        <a className="ed-link" href={primary.href} target="_blank" rel="noopener noreferrer">
+          {primary.label}
+          <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
+        </a>
+        {hasLive ? (
+          <a className="pj-source" href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+            <Github size={16} strokeWidth={1.6} aria-hidden="true" />
+            Source
+          </a>
+        ) : null}
+      </div>
+    </article>
+  );
+});
+
 const StickyCard = memo(function StickyCard({
   project,
   progress,
@@ -114,49 +195,35 @@ const StickyCard = memo(function StickyCard({
     >
       <motion.div
         style={motionStyle}
-        className="
-  relative
-  w-full sm:w-[92vw] max-w-[960px]
-  h-[240px] sm:h-[360px] lg:h-[56vh]
-  min-h-0 lg:min-h-[420px]
-  overflow-hidden
-  rounded-2xl lg:rounded-[32px]
-  bg-card border border-border
-"
+        className="pj-frame relative w-full sm:w-[92vw] max-w-[960px] h-[240px] sm:h-[360px] lg:h-[56vh] min-h-0 lg:min-h-[420px]"
       >
-        <img
-          src={project.image}
-          alt={project.title}
-          loading={isPriorityImage ? "eager" : "lazy"}
-          decoding="async"
-          fetchPriority={isPriorityImage ? "high" : "auto"}
-          className="absolute inset-0 h-full w-full object-contain object-center"
-        />
-
-        <div className="absolute inset-0 bg-background/55" />
-
-        <div className="relative z-10 flex h-full flex-col justify-end p-6 sm:p-10 lg:p-12">
-          <span className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-muted-foreground">
-            {project.subtitle}
+        <div className="pj-bar" aria-hidden="true">
+          <span className="pj-dots">
+            <i />
+            <i />
+            <i />
           </span>
+          <span className="pj-url">{hostOf(project.liveUrl !== "#" ? project.liveUrl : project.githubUrl)}</span>
+          <span className="pj-count">{project.number.replace("/", " / ")}</span>
+        </div>
 
-          <h3 className="mt-3 text-2xl sm:text-3xl md:text-5xl font-display font-semibold tracking-tight">
-            {project.title}
-          </h3>
-
-          <div className="mt-5 sm:mt-6 flex items-center gap-6">
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 text-sm font-medium"
-            >
-              View Project
-              <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-            </a>
-
-            <span className="text-muted-foreground text-sm">{project.number}</span>
-          </div>
+        <div className="pj-shot">
+          <img
+            src={project.image}
+            alt={`${project.title} screenshot`}
+            loading={isPriorityImage ? "eager" : "lazy"}
+            decoding="async"
+            fetchPriority={isPriorityImage ? "high" : "auto"}
+          />
+          <a
+            href={project.liveUrl !== "#" ? project.liveUrl : project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pj-visit"
+          >
+            {project.liveUrl !== "#" ? "View project" : "View source"}
+            <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
+          </a>
         </div>
       </motion.div>
     </div>
@@ -239,31 +306,20 @@ const Projects = () => {
         className="min-h-screen bg-background text-foreground"
         style={{ contentVisibility: "auto", containIntrinsicSize: isDesktop ? "1px 2600px" : "1px 3600px" }}
       >
-        <div className="container">
-          {/* Section Header */}
-          <div className="text-center mb-4 pt-14">
-            <h2 className="text-4xl lg:text-6xl font-display font-bold mb-4">Featured Projects</h2>
-            <p className="text-xl text-muted-foreground">Scroll to explore my work</p>
-          </div>
-
-          {/* Progress Indicators */}
-          <div className="hidden lg:flex justify-center gap-2 mb-4">
-            {projects.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => scrollToProject(index)}
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${activeProject === index
-                  ? 'bg-primary w-8'
-                  : 'bg-primary/50 hover:bg-hover'
-                  }`}
-              />
-            ))}
+        <div className="ed-wrap" style={{ paddingTop: "clamp(88px, 10vw, 148px)" }}>
+          <SectionLabel index="02" label="Work" />
+          <div className="pj-head">
+            <WordReveal text="Featured projects." className="ed-h2" />
+            <p className="pj-hint">
+              Scroll to explore my work
+              <ArrowRight size={14} strokeWidth={1.6} aria-hidden="true" style={{ transform: "rotate(90deg)" }} />
+            </p>
           </div>
         </div>
 
         {/* Main Content - Two Column Layout */}
-        <div className="mx-auto max-w-[1400px] px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 py-16 lg:py-24">
+        <div className="ed-wrap">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 py-10 lg:py-14">
             {/* LEFT SIDE - Fixed Project Description */}
             <div className="relative lg:sticky lg:top-32 h-fit pr-0 lg:pr-16 hidden lg:block">
               <motion.div
@@ -275,74 +331,24 @@ const Projects = () => {
                     ? { duration: 0.25, ease: "linear" }
                     : { duration: 0.6, ease: "easeOut" }
                 }
-                className="space-y-8 px-6 lg:px-0"
+                className="px-6 lg:px-0"
               >
-                {/* Project Number */}
-                <div className="flex items-center gap-4">
-                  <span
-                    className="text-4xl lg:text-5xl font-semibold"
-                    style={{ color: currentProject.color }}
-                  >
-                    {currentProject.number}
-                  </span>
-                  <div className="h-px bg-primary/20 w-20"></div>
-                </div>
-
-                {/* Project Title */}
-                <p className="
-  text-sm sm:text-base lg:text-lg
-  text-muted-foreground leading-relaxed
-">
-                  {currentProject.title}
-                </p>
-
-                {/* Subtitle */}
-                <p className="text-xl lg:text-2xl text-muted-foreground font-light">
-                  {currentProject.subtitle}
-                </p>
-
-                {/* Description */}
-                <p className="text-lg text-muted-foreground leading-relaxed">
-                  {currentProject.description}
-                </p>
-
-                {/* Tags */}
-                <div className="flex flex-wrap gap-2">
-                  {currentProject.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-3 py-1.5 rounded-lg text-xs font-mono bg-primary/10 text-muted-foreground border border-border"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex gap-4 pt-4">
-                  <motion.a
-                    href={currentProject.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[hsl(var(--button))] text-[hsl(var(--button-foreground))] border border-border font-semibold hover:bg-[hsl(var(--button-hover))] transition-colors duration-200"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    Live Site
-                  </motion.a>
-
-                  <motion.a
-                    href={currentProject.githubUrl}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-border text-foreground bg-card hover:bg-hover transition-colors duration-200"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <Github className="w-4 h-4" />
-                    Source
-                  </motion.a>
-                </div>
+                <ProjectDetails project={currentProject} />
               </motion.div>
+
+              <div className="pj-index" role="group" aria-label="Project progress">
+                {projects.map((project, index) => (
+                  <IndexSegment
+                    key={project.id}
+                    progress={scrollYProgress}
+                    i={index}
+                    total={projects.length}
+                    active={activeProject === index}
+                    label={project.title}
+                    onClick={() => scrollToProject(index)}
+                  />
+                ))}
+              </div>
             </div>
 
             {/* RIGHT SIDE - Sticky Card Animation */}
@@ -375,59 +381,8 @@ const Projects = () => {
                     />
 
                     {/* Mobile Details */}
-                    <div className="lg:hidden space-y-4 px-2 pb-6">
-                      <div className="flex items-center gap-3">
-                        <span
-                          className="text-2xl font-display font-semibold"
-                          style={{ color: project.color }}
-                        >
-                          {project.number}
-                        </span>
-                        <div className="h-px bg-primary/20 flex-1"></div>
-                      </div>
-
-                      <p className="text-base text-muted-foreground font-medium">
-                        {project.title}
-                      </p>
-
-                      <p className="text-sm text-muted-foreground">
-                        {project.subtitle}
-                      </p>
-
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                        {project.description}
-                      </p>
-
-                      <div className="flex flex-wrap gap-2">
-                        {project.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-3 py-1 rounded-lg text-[11px] font-mono bg-primary/10 text-muted-foreground border border-border"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="flex flex-wrap gap-3 pt-2">
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[hsl(var(--button))] text-[hsl(var(--button-foreground))] border border-border text-sm font-semibold hover:bg-[hsl(var(--button-hover))] transition-colors duration-200 w-full sm:w-auto"
-                        >
-                          <ExternalLink className="w-4 h-4" />
-                          Live Site
-                        </a>
-
-                        <a
-                          href={project.githubUrl}
-                          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-border bg-card text-foreground text-sm hover:bg-hover transition-colors duration-200 w-full sm:w-auto"
-                        >
-                          <Github className="w-4 h-4" />
-                          Source
-                        </a>
-                      </div>
+                    <div className="lg:hidden px-1 pb-10 pt-2">
+                      <ProjectDetails project={project} />
                     </div>
                   </div>
                 );
@@ -439,21 +394,23 @@ const Projects = () => {
       </section>
 
       <section
-        className="bg-background text-foreground pb-12"
-        style={{ contentVisibility: "auto", containIntrinsicSize: "1px 700px" }}
+        className="ed-section"
+        aria-labelledby="client-title"
+        style={{ contentVisibility: "auto", containIntrinsicSize: "1px 700px", paddingTop: 24 }}
       >
-        <div className="container">
-          <div className="text-center mb-12 pt-6">
-            <h3 className="text-3xl md:text-4xl font-display font-semibold mb-3">
-              Client Projects
-            </h3>
-            <p className="text-base md:text-lg text-muted-foreground">
-              A few highlights from recent collaborations.
-            </p>
+        <div className="ed-wrap">
+          <p className="ed-label">
+            <span>(02)</span>
+            <span aria-hidden="true">—</span>
+            <span>Client work</span>
+          </p>
+          <div className="pj-head">
+            <WordReveal id="client-title" text="Built for clients." className="ed-h2" />
+            <p className="pj-hint">A few highlights from recent collaborations.</p>
           </div>
           <TestimonialsCard
             items={clientProjects}
-            width={1040}
+            width={1240}
             showCounter={true}
             showNavigation={true}
             autoPlay={true}

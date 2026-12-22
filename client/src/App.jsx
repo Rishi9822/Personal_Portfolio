@@ -47,7 +47,7 @@ const App = () => {
           <RevealLoader
             text="WELCOME TO MY PORTFOLIO"
             textSize="clamp(1rem, 4.5vw, 6rem)"
-            bgColors={["#1F2A38", "#16202C"]}
+            bgColors={["#1E1B16", "#15130F"]}
             staggerOrder="center-out"
             textFadeDelay={0.5}
             onComplete={() => setLoading(false)}

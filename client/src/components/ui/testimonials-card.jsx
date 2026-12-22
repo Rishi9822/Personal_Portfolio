@@ -3,7 +3,17 @@
 import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+};
+
+const pad = (n) => String(n).padStart(2, "0");
 
 export function TestimonialsCard({
   items,
@@ -46,14 +56,14 @@ export function TestimonialsCard({
   if (!items || items.length === 0) return null;
 
   return (
-    <div className={cn("flex items-center justify-center px-4 py-6 sm:px-6 sm:py-8", className)}>
+    <div className={cn("flex items-center justify-center py-6 sm:py-8", className)}>
       <div
-        className="relative grid w-full grid-cols-1 gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-[auto_auto_auto] md:gap-x-8 md:gap-y-2"
+        className="relative grid w-full grid-cols-1 gap-y-6 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:grid-rows-[auto_auto_auto] md:gap-x-16 md:gap-y-2"
         style={{ perspective: "1400px", maxWidth: `${width}px` }}
       >
         {showCounter && (
-          <div className="order-3 md:order-none md:col-start-2 md:row-start-1 text-left md:text-right font-mono text-sm text-muted-foreground">
-            {activeIndex + 1} / {items.length}
+          <div className="cl-counter order-3 md:order-none md:col-start-2 md:row-start-1">
+            <span>{pad(activeIndex + 1)}</span> / {pad(items.length)}
           </div>
         )}
 
@@ -65,7 +75,7 @@ export function TestimonialsCard({
               return (
                 <motion.div
                   key={item.id}
-                  className="absolute inset-0 h-full w-full overflow-hidden rounded-2xl sm:rounded-3xl lg:rounded-[32px] border border-border bg-card ring-1 ring-border"
+                  className="pj-frame absolute inset-0 h-full w-full"
                   initial={{
                     x: offset * 15,
                     y: Math.abs(offset) * 6,
@@ -98,20 +108,25 @@ export function TestimonialsCard({
                   }
                   transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full h-full object-contain object-center"
-                    loading="lazy"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-background/50" />
+                  <div className="pj-bar" aria-hidden="true">
+                    <span className="pj-dots">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="pj-url">{hostOf(item.liveUrl)}</span>
+                    <span className="pj-count">{pad(index + 1)}</span>
+                  </div>
+                  <div className="pj-shot">
+                    <img src={item.image} alt={`${item.title} screenshot`} loading="lazy" />
+                  </div>
                 </motion.div>
               );
             })}
           </AnimatePresence>
         </div>
 
-        <div className="order-2 md:order-none md:col-start-2 md:row-start-2 flex flex-col justify-center min-h-[120px]">
+        <div className="order-2 md:order-none md:col-start-2 md:row-start-2 flex flex-col justify-center min-h-[120px] md:pt-4">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeItem.id}
@@ -120,57 +135,51 @@ export function TestimonialsCard({
               exit={{ opacity: 0, y: -25 }}
               transition={{ duration: 0.35 }}
             >
-              <h3 className="text-xl font-display font-bold text-foreground">
-                {activeItem.title}
-              </h3>
-              <p className="text-sm text-muted-foreground mt-2">
-                {activeItem.description}
-              </p>
+              <p className="cl-kicker">Client work — {hostOf(activeItem.liveUrl)}</p>
+              <h3 className="cl-title">{activeItem.title}</h3>
+              <p className="cl-desc">{activeItem.description}</p>
               {activeItem.liveUrl ? (
-                <div className="mt-4 flex items-center gap-2">
-                  <a
-                    href={activeItem.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-[hsl(var(--button))] px-4 py-2 text-sm font-semibold text-[hsl(var(--button-foreground))] border border-border transition-colors duration-200 hover:bg-[hsl(var(--button-hover))]"
-                  >
-                    Visit Live
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                </div>
+                <a
+                  href={activeItem.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ed-link cl-link"
+                >
+                  Visit live site
+                  <ArrowUpRight size={18} strokeWidth={1.6} aria-hidden="true" />
+                </a>
               ) : null}
             </motion.div>
           </AnimatePresence>
         </div>
 
         {showNavigation && items.length > 1 && (
-          <div className="order-4 md:order-none md:col-start-2 md:row-start-3 flex gap-2 mt-1 md:mt-4">
-            <button
-              disabled={activeIndex === 0}
-              onClick={handlePrev}
-              aria-label="Previous project"
-              className={cn(
-                "flex items-center justify-center w-10 h-10 rounded-full border border-border transition-all",
-                activeIndex === 0
-                  ? "opacity-50 cursor-not-allowed"
-                  : "hover:bg-hover hover:scale-105"
-              )}
-            >
-              <ArrowLeft className="w-4 h-4 text-foreground" />
-            </button>
-            <button
-              disabled={activeIndex === items.length - 1}
-              onClick={handleNext}
-              aria-label="Next project"
-              className={cn(
-                "flex items-center justify-center w-10 h-10 rounded-full border border-border transition-all",
-                activeIndex === items.length - 1
-                  ? "opacity-50 cursor-not-allowed"
-                  : "hover:bg-hover hover:scale-105"
-              )}
-            >
-              <ArrowRight className="w-4 h-4 text-foreground" />
-            </button>
+          <div className="cl-nav order-4 md:order-none md:col-start-2 md:row-start-3">
+            <div className="cl-btns">
+              <button
+                type="button"
+                disabled={activeIndex === 0}
+                onClick={handlePrev}
+                aria-label="Previous project"
+                className="cl-btn"
+              >
+                <ArrowLeft size={18} strokeWidth={1.6} />
+              </button>
+              <button
+                type="button"
+                disabled={activeIndex === items.length - 1}
+                onClick={handleNext}
+                aria-label="Next project"
+                className="cl-btn"
+              >
+                <ArrowRight size={18} strokeWidth={1.6} />
+              </button>
+            </div>
+            <div className="cl-ticks" aria-hidden="true">
+              {items.map((item, index) => (
+                <i key={item.id} data-active={index === activeIndex || undefined} />
+              ))}
+            </div>
           </div>
         )}
       </div>

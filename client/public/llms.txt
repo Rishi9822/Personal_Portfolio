@@ -1,0 +1,30 @@
+# Rishi Patel: Full-Stack Developer in Nagpur, India
+
+> Rishi Patel – full-stack MERN developer in Nagpur. CS student at KDK College of Engineering. See React and Node.js projects, experience and résumé.
+
+Portfolio: https://rishiwebfolio.netlify.app/
+GitHub: https://github.com/Rishi9822
+LinkedIn: https://linkedin.com/in/rishi-patel-091226291
+Email: rishipatel9822@gmail.com
+
+## Projects
+- [TimeTableIQ](https://smarttable-management.netlify.app): Multi-tenant SaaS platform that generates conflict-free timetables for schools and colleges, with role-based access and a Super Admin layer.
+- [eArchitect](https://github.com/Rishi9822/eArchitect-engine): Full-stack CAD engine that automates residential floor plans for irregular plots, using a Python core served through FastAPI to a React front end.
+- [Rishi Patel Portfolio](https://github.com/Rishi9822/Personal_Portfolio): This portfolio: a React, Vite and Framer Motion site with CSS 3D scroll effects, generated SEO and a focus on performance.
+- [Apna Kabadi Wala](https://apnakabadiwala.com/): Client project: full-stack site for a scrap collection business with online pickup booking, dynamic scrap pricing and an admin panel.
+- [Dr. Shiv Clinic](https://drshivclinic.netlify.app/): Client project: clinic management site with online appointment booking, real-time status tracking and an admin panel with monthly reports.
+- [Sellestial Devs](https://www.sellestial.dev): Client project: modern, responsive website for a software development company that showcases its services and portfolio.
+
+## Experience
+- Full-Stack Developer, Freelance (remote): Client websites, booking systems and management platforms, from requirements and UI design to backend and deployment.
+- Web Developer Intern, MotionCut (remote): Task-based internship building website layouts, interactive features and frontend-backend integrations.
+- Frontend Developer Intern, VirtuNexa (remote): Task-based internship building responsive interfaces and modern UI components.
+
+## Skills
+- Languages: JavaScript, Java, C, HTML, CSS
+- Frontend: React, Tailwind CSS
+- Backend: Node.js, Express, MongoDB, REST APIs
+- Tools: Git, GitHub, SEO
+
+## Education
+- Computer science student at K.D.K College of Engineering, Nagpur

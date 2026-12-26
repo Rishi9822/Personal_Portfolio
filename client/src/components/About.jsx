@@ -1,50 +1,59 @@
 import { memo } from "react";
 
 import IdBadge from "./editorial/IdBadge";
+import Parallax from "./editorial/Parallax";
 import ScrollLinked from "./editorial/ScrollLinked";
+import ScrubText from "./editorial/ScrubText";
+import SectionBand from "./editorial/SectionBand";
 import SectionLabel from "./editorial/SectionLabel";
 import WordReveal from "./editorial/WordReveal";
 import { SEO_PROFILE } from "@/lib/seo";
 
+const STORY =
+  "I build web products the way I wish more of them were built: fast, sturdy and obvious to use. I'm a computer science student in Nagpur who spends the free hours on the hard middle of a project, the performance, the data model and the architecture, instead of stopping at 'it works'. That habit is how a multi-tenant SaaS platform and a Python-powered CAD engine ended up in my portfolio.";
+
 const SNAPSHOT = [
   {
-    q: "Who is Rishi Patel?",
-    a: "Full-stack developer and CS student from Nagpur, Maharashtra, building scalable web apps with React, Node.js and clean engineering practice.",
+    q: "Where am I based?",
+    a: "Nagpur, Maharashtra, India, and comfortable working remotely with clients and teams.",
   },
   {
-    q: "Where do I study?",
-    a: `${SEO_PROFILE.collegeName || "K.D.K College of Engineering, Nagpur"}.`,
+    q: "What am I studying?",
+    a: `Computer Science at ${SEO_PROFILE.collegeName || "K.D.K College of Engineering, Nagpur"}.`,
   },
   {
-    q: "What will you find here?",
-    a: "Featured full-stack projects, internship and freelance experience, my technical stack — and the fastest way to reach me.",
+    q: "What do I build with?",
+    a: "React, Node.js, Express and MongoDB, plus FastAPI when a project needs a Python core.",
+  },
+  {
+    q: "What am I open to?",
+    a: "Full-stack roles, internships and freelance projects. If you have a problem worth solving, the form below is the fastest way to reach me.",
   },
 ];
 
 const About = () => {
   return (
-    <section id="about" tabIndex="-1" className="ed-section" aria-labelledby="about-title">
+    <section id="about" tabIndex="-1" className="ed-section ed-section--clip ed-section--band" aria-labelledby="about-title">
+      <SectionBand word="About" />
       <div className="ed-wrap">
-        <SectionLabel index="06" label="About" />
+        <SectionLabel index="05" label="About" />
 
         <div className="ab-grid">
-          <ScrollLinked>
-            <IdBadge />
-          </ScrollLinked>
-
-          <div className="ab-copy">
-            <WordReveal id="about-title" text="I like problems that push back." className="ed-h2" />
-
+          <Parallax speed={0.08}>
             <ScrollLinked>
-              <p className="ed-body">
-                I enjoy solving complex problems, optimising performance and continuously refining my understanding of system design and modern development practice. Beyond academics, I explore emerging technologies and build projects that challenge me to grow as an engineer.
-              </p>
+              <IdBadge />
             </ScrollLinked>
+          </Parallax>
+
+          <Parallax className="ab-copy" speed={-0.2}>
+            <WordReveal id="about-title" text="I like problems that push back." className="ed-h2" drift />
+
+            <ScrubText className="ed-body" text={STORY} />
 
             <ScrollLinked className="ab-snap">
               <div id="profile-faq">
                 <h3 className="ab-snap-title">
-                  <b>Profile snapshot</b> — a few quick answers
+                  <b>At a glance</b> — the short version
                 </h3>
                 <ul className="ab-qa">
                   {SNAPSHOT.map((item) => (
@@ -56,7 +65,7 @@ const About = () => {
                 </ul>
               </div>
             </ScrollLinked>
-          </div>
+          </Parallax>
         </div>
       </div>
     </section>

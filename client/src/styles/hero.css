@@ -1,0 +1,171 @@
+/* ------------------------------------------------------------------ */
+/* Hero: one centred name with real depth. Nothing else on stage.      */
+/* Everything that moves is a transform (compositor only).             */
+/* Class names avoid the substrings the legacy overrides in index.css  */
+/* match on (shadow, from-, via-, to-, text-white ...).                */
+/* ------------------------------------------------------------------ */
+
+.hx {
+  --hx-bone: hsl(var(--foreground));
+  --hx-vermilion: hsl(var(--primary));
+  --hx-ochre: hsl(var(--accent));
+  --hx-line: hsl(var(--border));
+  --hx-muted: hsl(var(--muted-foreground));
+  --fs: min(30vw, 15vh);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding-block: 120px 80px;
+  background: hsl(var(--background));
+  overflow: hidden;
+}
+@media (min-width: 720px) {
+  .hx { --fs: min(25vw, 15vh); }
+}
+@media (min-width: 720px) and (min-aspect-ratio: 5/4) {
+  .hx { --fs: min(15.5vw, 27vh); }
+}
+
+.hx-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hx-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 0 0 clamp(20px, 5vh, 56px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hx-muted);
+}
+.hx-eyebrow span { color: var(--hx-ochre); }
+.hx-eyebrow i { width: 28px; height: 1px; background: var(--hx-line); }
+
+/* ---------------- the name ---------------- */
+
+.hx-stage3d {
+  width: 100%;
+  perspective: 2600px;
+}
+.hx-tip,
+.hx-name,
+.hx-h1,
+.hx-word { transform-style: preserve-3d; }
+
+.hx-name { will-change: transform; }
+
+.hx-h1 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: var(--fs);
+  line-height: 0.92;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 5/4) {
+  .hx-h1 { flex-direction: row; gap: 0.24em; }
+}
+
+.hx-word {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-kerning: normal;
+  text-rendering: geometricPrecision;
+}
+.hx-face {
+  position: relative;
+  display: block;
+  color: var(--hx-bone);
+}
+.hx-ex {
+  position: absolute;
+  inset: 0;
+  display: block;
+  font-style: normal;
+  pointer-events: none;
+}
+.hx-ex::before { content: attr(data-a); margin-right: var(--pull, 0); }
+.hx-ex::after { content: attr(data-b); }
+.hx-k { margin-right: var(--pull, 0); }
+
+/* ---------------- copy ---------------- */
+
+.hx-copy { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.hx-lede {
+  margin: clamp(28px, 6vh, 56px) 0 0;
+  max-width: 30em;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--hx-bone);
+  opacity: 0.8;
+  text-wrap: balance;
+}
+@media (min-width: 720px) {
+  .hx-lede { font-size: 18px; }
+}
+.hx-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+
+.hx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.hx-btn-solid { background: var(--hx-vermilion); color: hsl(var(--background)); }
+.hx-btn-solid:hover { background: var(--hx-bone); }
+.hx-btn-line { border-color: var(--hx-line); color: var(--hx-bone); }
+.hx-btn-line:hover { border-color: var(--hx-bone); }
+.hx-btn:focus-visible { outline: 2px solid var(--hx-ochre); outline-offset: 3px; }
+
+/* ---------------- entrance (starts when the loader has gone) ---------------- */
+
+.hx-in { opacity: 0; }
+html[data-ready] .hx-in {
+  animation: hx-in 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both;
+}
+@keyframes hx-in {
+  from { opacity: 0; translate: 0 22px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+html[data-ready] .hx-face,
+html[data-ready] .hx-ex {
+  animation: hx-rise 1.3s cubic-bezier(0.16, 0.9, 0.2, 1) both;
+}
+.hx-word-b .hx-face,
+.hx-word-b .hx-ex { animation-delay: 0.14s; }
+@keyframes hx-rise {
+  from { translate: 0 0.5em; }
+  to   { translate: 0 0; }
+}
+
+/* Entrance finished: end states are the resting styles, so remove the
+   animations instead of leaving ~20 of them filling forever. */
+html[data-settled] .hx-in { opacity: 1; animation: none; }
+html[data-settled] .hx-face,
+html[data-settled] .hx-ex { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-in { opacity: 1; animation: none !important; }
+  .hx-face, .hx-ex { animation: none !important; }
+}

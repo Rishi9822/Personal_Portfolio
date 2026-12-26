@@ -118,7 +118,7 @@ export function TestimonialsCard({
                     <span className="pj-count">{pad(index + 1)}</span>
                   </div>
                   <div className="pj-shot">
-                    <img src={item.image} alt={`${item.title} screenshot`} loading="lazy" />
+                    <img src={item.image} alt={`${item.title} website built by Rishi Patel (screenshot)`} loading="lazy" />
                   </div>
                 </motion.div>
               );

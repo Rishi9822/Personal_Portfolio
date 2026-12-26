@@ -1,5 +1,4 @@
-import { useScroll, useMotionValue, useSpring, useTransform, useVelocity } from "framer-motion";
-import { useEffect } from "react";
+import { useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 
 export const useScrollVelocity = () => {
   const { scrollY, scrollYProgress } = useScroll();

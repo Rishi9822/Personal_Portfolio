@@ -92,6 +92,7 @@ const toPrettyJson = (value) => JSON.stringify(value, null, 2);
 
 const buildHeadMarkup = (seo) => {
   const jsonLd = toPrettyJson(seo.structuredData).replace(/<\/script/gi, "<\\/script");
+  const img = seo.socialImage;
 
   return `<!-- SEO:BEGIN -->
     <title>${escapeHtml(seo.text.title)}</title>
@@ -99,8 +100,9 @@ const buildHeadMarkup = (seo) => {
     <meta name="keywords" content="${escapeHtml(seo.keywords.join(", "))}" />
     <meta name="author" content="${escapeHtml(seo.profile.fullName)}" />
     <meta name="application-name" content="${escapeHtml(seo.text.siteName)}" />
-    <meta name="apple-mobile-web-app-title" content="${escapeHtml(seo.text.siteName)}" />
+    <meta name="apple-mobile-web-app-title" content="${escapeHtml(seo.profile.fullName)}" />
     <meta name="theme-color" content="${escapeHtml(seo.themeColor)}" />
+    <meta name="color-scheme" content="dark" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="format-detection" content="telephone=no" />
@@ -113,8 +115,9 @@ const buildHeadMarkup = (seo) => {
     <link rel="alternate" hreflang="${escapeHtml(seo.language)}" href="${escapeHtml(seo.canonicalUrl)}" />
     <link rel="alternate" hreflang="x-default" href="${escapeHtml(seo.canonicalUrl)}" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="icon" type="image/png" href="/Logo.png" />
-    <link rel="apple-touch-icon" href="/Logo.png" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="me" href="${escapeHtml(seo.profile.githubUrl)}" />
     <link rel="me" href="${escapeHtml(seo.profile.linkedinUrl)}" />
@@ -126,35 +129,72 @@ const buildHeadMarkup = (seo) => {
     <meta property="og:url" content="${escapeHtml(seo.canonicalUrl)}" />
     <meta property="og:image" content="${escapeHtml(seo.socialImageUrl)}" />
     <meta property="og:image:secure_url" content="${escapeHtml(seo.socialImageUrl)}" />
-    <meta property="og:image:alt" content="${escapeHtml(`${seo.profile.fullName} portfolio preview`)}" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1895" />
-    <meta property="og:image:height" content="911" />
+    <meta property="og:image:alt" content="${escapeHtml(`${seo.profile.fullName}, ${seo.profile.rolePrimary} in ${seo.profile.locality}: portfolio preview`)}" />
+    <meta property="og:image:type" content="${img.type}" />
+    <meta property="og:image:width" content="${img.width}" />
+    <meta property="og:image:height" content="${img.height}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(seo.text.title)}" />
     <meta name="twitter:description" content="${escapeHtml(seo.text.socialDescription)}" />
     <meta name="twitter:url" content="${escapeHtml(seo.canonicalUrl)}" />
     <meta name="twitter:image" content="${escapeHtml(seo.socialImageUrl)}" />
-    <meta name="twitter:image:alt" content="${escapeHtml(`${seo.profile.fullName} portfolio preview`)}" />
+    <meta name="twitter:image:alt" content="${escapeHtml(`${seo.profile.fullName}, ${seo.profile.rolePrimary} in ${seo.profile.locality}: portfolio preview`)}" />
 ${seo.twitterCreator ? `    <meta name="twitter:creator" content="${escapeHtml(seo.twitterCreator)}" />\n` : ""}${seo.googleSiteVerification ? `    <meta name="google-site-verification" content="${escapeHtml(seo.googleSiteVerification)}" />\n` : ""}    <script type="application/ld+json">
 ${jsonLd}
     </script>
     <!-- SEO:END -->`;
 };
 
-const buildNoScriptMarkup = (seo) => `<!-- SEO-NOSCRIPT:BEGIN -->
+const linkOrText = (item) =>
+  item.url || item.codeRepository
+    ? `<a href="${escapeHtml(item.url || item.codeRepository)}">${escapeHtml(item.name)}</a>`
+    : escapeHtml(item.name);
+
+/* Real content for crawlers and readers that do not run JavaScript. */
+const buildNoScriptMarkup = (seo) => {
+  const { projects, experience, skills } = seo.content;
+  const p = seo.profile;
+  return `<!-- SEO-NOSCRIPT:BEGIN -->
     <noscript>
-      <main>
-        <h1>${escapeHtml(seo.text.siteName)}</h1>
+      <header>
+        <h1>${escapeHtml(seo.text.h1)}</h1>
         <p>${escapeHtml(seo.text.description)}</p>
-        <p>
-          Visit
-          <a href="${escapeHtml(seo.canonicalUrl)}">${escapeHtml(seo.canonicalUrl)}</a>
-          to view projects, experience, skills, and contact information.
-        </p>
+      </header>
+      <main>
+        <section>
+          <h2>Featured projects</h2>
+          <ul>
+${projects.map((item) => `            <li>${linkOrText(item)} &ndash; ${escapeHtml(item.description)} (${escapeHtml(item.tech)})</li>`).join("\n")}
+          </ul>
+        </section>
+        <section>
+          <h2>Experience</h2>
+          <ul>
+${experience.map((item) => `            <li><strong>${escapeHtml(item.title)}</strong>, ${escapeHtml(item.org)}. ${escapeHtml(item.text)}</li>`).join("\n")}
+          </ul>
+        </section>
+        <section>
+          <h2>Skills</h2>
+          <ul>
+${Object.entries(skills).map(([group, list]) => `            <li><strong>${escapeHtml(group)}:</strong> ${escapeHtml(list.join(", "))}</li>`).join("\n")}
+          </ul>
+        </section>
+        <section>
+          <h2>About</h2>
+          <p>${escapeHtml(p.fullName)} is a ${escapeHtml(p.rolePrimary.toLowerCase())} and ${escapeHtml(p.roleAcademic.toLowerCase())} at ${escapeHtml(p.collegeName)}, based in ${escapeHtml(p.location)}, India.</p>
+        </section>
+        <section>
+          <h2>Contact</h2>
+          <p>
+            <a href="mailto:${escapeHtml(p.email)}">${escapeHtml(p.email)}</a> &middot;
+            <a href="${escapeHtml(p.githubUrl)}">GitHub</a> &middot;
+            <a href="${escapeHtml(p.linkedinUrl)}">LinkedIn</a>
+          </p>
+        </section>
       </main>
     </noscript>
     <!-- SEO-NOSCRIPT:END -->`;
+};
 
 const buildRobotsTxt = (seo) => `User-agent: *
 Allow: /
@@ -170,8 +210,12 @@ const buildSitemapXml = (seo) => `<?xml version="1.0" encoding="UTF-8"?>
   <url>
     <loc>${seo.canonicalUrl}</loc>
     <lastmod>${seo.dates.modified}</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>${seo.profileImageUrl}</image:loc>
+      <image:title>${escapeHtml(`${seo.profile.fullName}, ${seo.profile.rolePrimary} in ${seo.profile.locality}`)}</image:title>
+    </image:image>
     <image:image>
       <image:loc>${seo.socialImageUrl}</image:loc>
       <image:title>${escapeHtml(seo.text.siteName)}</image:title>
@@ -181,12 +225,39 @@ const buildSitemapXml = (seo) => `<?xml version="1.0" encoding="UTF-8"?>
 </urlset>
 `;
 
+/* llms.txt: a plain-language summary for AI search and answer engines. */
+const buildLlmsTxt = (seo) => {
+  const { projects, experience, skills } = seo.content;
+  const p = seo.profile;
+  return `# ${p.fullName}: ${p.rolePrimary} in ${p.locality}, India
+
+> ${seo.text.description}
+
+Portfolio: ${seo.canonicalUrl}
+GitHub: ${p.githubUrl}
+LinkedIn: ${p.linkedinUrl}
+Email: ${p.email}
+
+## Projects
+${projects.map((item) => `- [${item.name}](${item.url || item.codeRepository}): ${item.description}`).join("\n")}
+
+## Experience
+${experience.map((item) => `- ${item.title}, ${item.org}: ${item.text}`).join("\n")}
+
+## Skills
+${Object.entries(skills).map(([group, list]) => `- ${group}: ${list.join(", ")}`).join("\n")}
+
+## Education
+- Computer science student at ${p.collegeName}
+`;
+};
+
 const buildManifest = (seo) =>
   `${toPrettyJson({
     id: "/",
     lang: seo.language,
     name: seo.text.siteName,
-    short_name: "Rishi Portfolio",
+    short_name: seo.profile.fullName,
     description: seo.text.pageSummary,
     start_url: "/",
     scope: "/",
@@ -196,19 +267,21 @@ const buildManifest = (seo) =>
     theme_color: seo.themeColor,
     categories: ["portfolio", "developer", "software"],
     icons: [
-      {
-        src: "/Logo.png",
-        sizes: "919x962",
-        type: "image/png",
-      },
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   })}
 `;
 
-const buildGeneratedSeoModule = (seo) => `export const RESOLVED_SEO = Object.freeze(${toPrettyJson(seo)});
+// Only what the UI reads at runtime goes into the bundle.
+const buildGeneratedSeoModule = (seo) => {
+  const { structuredData, content, keywords, ...runtime } = seo;
+  return `export const RESOLVED_SEO = Object.freeze(${toPrettyJson(runtime)});
 
 export default RESOLVED_SEO;
 `;
+};
 
 const env = loadEnv();
 const seo = resolveSeoConfig(env);
@@ -222,4 +295,5 @@ writeFileIfChanged(indexHtmlPath, nextIndexHtml);
 writeFileIfChanged(path.join(publicDir, "robots.txt"), buildRobotsTxt(seo));
 writeFileIfChanged(path.join(publicDir, "sitemap.xml"), buildSitemapXml(seo));
 writeFileIfChanged(path.join(publicDir, "site.webmanifest"), buildManifest(seo));
+writeFileIfChanged(path.join(publicDir, "llms.txt"), buildLlmsTxt(seo));
 writeFileIfChanged(path.join(srcLibDir, "seo.generated.js"), buildGeneratedSeoModule(seo));

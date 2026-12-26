@@ -23,6 +23,19 @@ const App = () => {
     };
   }, [loading]);
 
+  // Lets the hero start its entrance only once the loader has cleared.
+  useEffect(() => {
+    if (loading) return undefined;
+    const root = document.documentElement;
+    root.dataset.ready = "1";
+    // Once the entrance has played, drop its finished (but still "filling")
+    // animations so they stop costing style work on every frame.
+    const settle = window.setTimeout(() => {
+      root.dataset.settled = "1";
+    }, 2800);
+    return () => window.clearTimeout(settle);
+  }, [loading]);
+
   return (
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>

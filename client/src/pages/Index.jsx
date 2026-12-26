@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import Marquee from "@/components/Marquee";
 import About from "@/components/About";
 import Experience from "@/components/Experience";
 import Skills from "@/components/Skills";
@@ -10,51 +11,12 @@ import Footer from "@/components/Footer";
 import CursorFollower from "@/components/CursorFollower";
 import { MouseFollowingEyes } from "@/components/ui/mouse-following-eyes";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
+import { usePauseOffscreen } from "@/hooks/usePauseOffscreen";
 import { ReactLenis } from "lenis/react";
-import { CANONICAL_URL } from "@/lib/seo";
 
 const Index = () => {
   useSmoothScroll();
-
-  const projectListId = `${CANONICAL_URL}#featured-projects`;
-
-  const projectListStructuredData = {
-    "@type": "ItemList",
-    "@id": projectListId,
-    name: "Featured Projects by Rishi Patel",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        item: {
-          "@type": "SoftwareSourceCode",
-          name: "TimeTableIQ",
-          codeRepository: "https://github.com/Rishi9822/TimeTable_Organizer",
-          programmingLanguage: "JavaScript",
-        },
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        item: {
-          "@type": "SoftwareSourceCode",
-          name: "Personal Portfolio Website",
-          codeRepository: "https://github.com/Rishi9822/Personal_Portfolio",
-          programmingLanguage: "JavaScript",
-        },
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        item: {
-          "@type": "SoftwareSourceCode",
-          name: "eArchitect",
-          codeRepository: "https://github.com/Rishi9822/eArchitect",
-          programmingLanguage: "JavaScript",
-        },
-      },
-    ],
-  };
+  usePauseOffscreen(".ed-section, .hx");
 
   return (
     <>
@@ -74,18 +36,14 @@ const Index = () => {
         <ReactLenis root options={{ smoothWheel: true, lerp: 0.08 }}>
           <main className="relative z-10">
             <Hero />
+            <Marquee />
             <Projects />
             <Experience />
             <Skills />
-            <Contact />
             <About />
+            <Contact />
           </main>
         </ReactLenis>
-
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(projectListStructuredData) }}
-        />
 
         {/* Footer */}
         <Footer />

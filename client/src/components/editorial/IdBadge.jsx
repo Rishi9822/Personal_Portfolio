@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { memo, useMemo, useRef } from "react";
 
-import photoSrc from "@/assets/photo.png";
+import photoSrc from "@/assets/opt/photo.webp";
 import { useDepth } from "@/hooks/useDepth";
 import { useFitScale } from "@/hooks/useFitScale";
 import { SEO_PROFILE } from "@/lib/seo";

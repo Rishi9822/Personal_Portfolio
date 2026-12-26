@@ -2,7 +2,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, ArrowUpRight, Check, X } from "lucide-react";
 
+import Parallax from "./editorial/Parallax";
 import ScrollLinked from "./editorial/ScrollLinked";
+import ScrubText from "./editorial/ScrubText";
+import SectionBand from "./editorial/SectionBand";
 import SectionLabel from "./editorial/SectionLabel";
 import WordReveal from "./editorial/WordReveal";
 import { cinematicEasing } from "@/hooks/useScrollVelocity";
@@ -17,6 +20,9 @@ const DIRECT_LINKS = Object.freeze([
   { label: "LinkedIn", value: "rishi-patel-091226291", href: SEO_PROFILE.linkedinUrl, external: true },
   { label: "Based in", value: "Nagpur, India" },
 ]);
+
+const LEDE =
+  "Launching a product, rebuilding a site, or hiring a developer who cares about the details? Send me the brief. A clear message gets a clear, personal reply.";
 
 const Contact = () => {
   const [formData, setFormData] = useState(EMPTY_FORM);
@@ -116,20 +122,17 @@ const Contact = () => {
     <section
       id="contact"
       tabIndex="-1"
-      className="ed-section"
+      className="ed-section ed-section--clip ed-section--band"
       aria-labelledby="contact-title"
-      style={{ contentVisibility: "auto", containIntrinsicSize: "1px 1000px" }}
     >
+      <SectionBand word="Contact" reverse />
       <div className="ed-wrap">
-        <SectionLabel index="05" label="Contact" />
+        <SectionLabel index="06" label="Contact" />
 
         <div className="ct-grid">
           <div className="ct-intro">
-            <WordReveal id="contact-title" text="Let's work together." className="ed-h2" />
-            <p className="ed-body">
-              Have a project in mind or just want to chat? Feel free to reach out. I&apos;m always
-              open to discussing new opportunities.
-            </p>
+            <WordReveal id="contact-title" text="Let's build something good." className="ed-h2" drift />
+            <ScrubText className="ed-body" text={LEDE} />
 
             <p className="ct-status">
               <i aria-hidden="true" />
@@ -158,6 +161,7 @@ const Contact = () => {
             </dl>
           </div>
 
+          <Parallax speed={-0.22}>
           <ScrollLinked>
             <form onSubmit={handleSubmit} action={FORMSPREE_ENDPOINT} method="POST" className="ct-form">
               <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
@@ -230,6 +234,7 @@ const Contact = () => {
               </div>
             </form>
           </ScrollLinked>
+          </Parallax>
         </div>
       </div>
 

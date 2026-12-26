@@ -13,67 +13,62 @@ const MouseFollowingEyes = ({
   const leftPupilRef = useRef(null);
   const rightPupilRef = useRef(null);
   const mouseRef = useRef({ x: 0, y: 0 });
-  const rafRef = useRef(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
-
-    mouseRef.current = {
-      x: window.innerWidth / 2,
-      y: window.innerHeight / 2,
-    };
 
     const pupils = [
       { eye: leftEyeRef, pupil: leftPupilRef },
       { eye: rightEyeRef, pupil: rightPupilRef },
     ];
+    const centers = pupils.map(() => ({ x: 0, y: 0 }));
+    const safeMaxMove = Math.max(1, Math.min(maxMove, size * 0.3));
+    let frame = 0;
 
-    const setPupilTransform = (pupilEl, x, y) => {
-      pupilEl.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
-    };
-
-    const update = () => {
-      const { x: mouseX, y: mouseY } = mouseRef.current;
-
-      pupils.forEach(({ eye, pupil }) => {
-        const eyeEl = eye.current;
-        const pupilEl = pupil.current;
-        if (!eyeEl || !pupilEl) return;
-
-        const rect = eyeEl.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-
-        const dx = mouseX - centerX;
-        const dy = mouseY - centerY;
-        const distance = Math.hypot(dx, dy) || 1;
-        const safeMaxMove = Math.max(1, Math.min(maxMove, size * 0.3));
-        const clamped = Math.min(safeMaxMove, distance);
-
-        const offsetX = (dx / distance) * clamped;
-        const offsetY = (dy / distance) * clamped;
-
-        setPupilTransform(pupilEl, offsetX, offsetY);
+    // The eyes are `position: fixed`, so their centres only change on resize.
+    // Measure once here instead of reading layout inside every animation frame
+    // (that forced a synchronous layout during scrolling).
+    const measure = () => {
+      pupils.forEach(({ eye }, i) => {
+        const el = eye.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        centers[i] = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
       });
-
-      rafRef.current = window.requestAnimationFrame(update);
     };
 
-    const handleMouseMove = (event) => {
+    const apply = () => {
+      frame = 0;
+      const { x: mouseX, y: mouseY } = mouseRef.current;
+      pupils.forEach(({ pupil }, i) => {
+        const pupilEl = pupil.current;
+        if (!pupilEl) return;
+        const dx = mouseX - centers[i].x;
+        const dy = mouseY - centers[i].y;
+        const distance = Math.hypot(dx, dy) || 1;
+        const clamped = Math.min(safeMaxMove, distance);
+        pupilEl.style.transform = `translate(-50%, -50%) translate(${(dx / distance) * clamped}px, ${(dy / distance) * clamped}px)`;
+      });
+    };
+
+    // Work happens only when the pointer actually moves, at most once a frame.
+    const handlePointerMove = (event) => {
       mouseRef.current.x = event.clientX;
       mouseRef.current.y = event.clientY;
+      if (!frame) frame = window.requestAnimationFrame(apply);
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("pointermove", handleMouseMove, { passive: true });
-    rafRef.current = window.requestAnimationFrame(update);
+    mouseRef.current = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    measure();
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("resize", measure);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("pointermove", handleMouseMove);
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("resize", measure);
+      if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [maxMove, size]);
 
   const pupilSize = Math.max(8, Math.round(size * 0.4));
   const eyeHighlightSize = Math.max(3, Math.round(size * 0.15));
@@ -82,7 +77,7 @@ const MouseFollowingEyes = ({
     <div
       aria-hidden="true"
       style={{ bottom: `${offset.bottom}px`, right: `${offset.right}px` }}
-      className={`pointer-events-none fixed z-40 hidden sm:flex items-center gap-2 p-2 backdrop-blur-sm ${className}`.trim()}
+      className={`pointer-events-none fixed z-40 hidden sm:flex items-center gap-2 p-2 ${className}`.trim()}
     >
       <div
         ref={leftEyeRef}

@@ -1,5 +1,16 @@
+/* ------------------------------------------------------------------ */
+/* Single source of truth for SEO.                                     */
+/* Imported by the app (via seo.generated.js) and by                   */
+/* scripts/generate-seo-assets.mjs, which writes the <head>, JSON-LD,  */
+/* robots.txt, sitemap.xml, llms.txt and the web manifest at build.    */
+/* ------------------------------------------------------------------ */
+
 const DEFAULT_SITE_URL = "https://rishiwebfolio.netlify.app";
-const DEFAULT_UPDATED_AT = "2026-03-24";
+// "Last modified" follows the build, so sitemap + JSON-LD never go stale.
+const DEFAULT_UPDATED_AT = new Date().toISOString().slice(0, 10);
+
+const OG_IMAGE = Object.freeze({ path: "/og-image.jpg", width: 1200, height: 630, type: "image/jpeg" });
+const PORTRAIT_IMAGE = Object.freeze({ path: "/photo.webp", width: 720, height: 1080 });
 
 const BASE_DEFAULTS = Object.freeze({
   siteUrl: DEFAULT_SITE_URL,
@@ -8,7 +19,7 @@ const BASE_DEFAULTS = Object.freeze({
   givenName: "Rishi",
   familyName: "Patel",
   rolePrimary: "Full-Stack Developer",
-  roleSecondary: "Software Engineer",
+  roleSecondary: "MERN Stack Developer",
   roleAcademic: "Computer Science Student",
   email: "rishipatel9822@gmail.com",
   location: "Nagpur, Maharashtra",
@@ -25,6 +36,75 @@ const BASE_DEFAULTS = Object.freeze({
   themeColor: "#12110E",
   googleSiteVerification: "_wBgAAEYC3tGjoN6upKqxEmTzd_4sghYRzKG7Plr9Q0",
   updatedAt: DEFAULT_UPDATED_AT,
+});
+
+/* Facts that appear on the page. Used for JSON-LD and the no-JS fallback,
+   so crawlers that never run JavaScript still read the real content.   */
+const PROJECTS = Object.freeze([
+  {
+    name: "TimeTableIQ",
+    kind: "WebApplication",
+    url: "https://smarttable-management.netlify.app",
+    description:
+      "Multi-tenant SaaS platform that generates conflict-free timetables for schools and colleges, with role-based access and a Super Admin layer.",
+    tech: "React, Node.js, Express, MongoDB",
+  },
+  {
+    name: "eArchitect",
+    kind: "SoftwareSourceCode",
+    codeRepository: "https://github.com/Rishi9822/eArchitect-engine",
+    language: "Python",
+    description:
+      "Full-stack CAD engine that automates residential floor plans for irregular plots, using a Python core served through FastAPI to a React front end.",
+    tech: "React, FastAPI, Python, Shapely",
+  },
+  {
+    name: "Rishi Patel Portfolio",
+    kind: "SoftwareSourceCode",
+    codeRepository: "https://github.com/Rishi9822/Personal_Portfolio",
+    language: "JavaScript",
+    selfUrl: true,
+    description:
+      "This portfolio: a React, Vite and Framer Motion site with CSS 3D scroll effects, generated SEO and a focus on performance.",
+    tech: "React, Vite, Tailwind CSS, Framer Motion",
+  },
+  {
+    name: "Apna Kabadi Wala",
+    kind: "WebSite",
+    url: "https://apnakabadiwala.com/",
+    description:
+      "Client project: full-stack site for a scrap collection business with online pickup booking, dynamic scrap pricing and an admin panel.",
+    tech: "Full-stack web application",
+  },
+  {
+    name: "Dr. Shiv Clinic",
+    kind: "WebSite",
+    url: "https://drshivclinic.netlify.app/",
+    description:
+      "Client project: clinic management site with online appointment booking, real-time status tracking and an admin panel with monthly reports.",
+    tech: "Full-stack web application",
+  },
+  {
+    name: "Sellestial Devs",
+    kind: "WebSite",
+    url: "https://www.sellestial.dev",
+    description:
+      "Client project: modern, responsive website for a software development company that showcases its services and portfolio.",
+    tech: "React, responsive web design",
+  },
+]);
+
+const EXPERIENCE = Object.freeze([
+  { title: "Full-Stack Developer", org: "Freelance (remote)", text: "Client websites, booking systems and management platforms, from requirements and UI design to backend and deployment." },
+  { title: "Web Developer Intern", org: "MotionCut (remote)", text: "Task-based internship building website layouts, interactive features and frontend-backend integrations." },
+  { title: "Frontend Developer Intern", org: "VirtuNexa (remote)", text: "Task-based internship building responsive interfaces and modern UI components." },
+]);
+
+const SKILLS = Object.freeze({
+  Languages: ["JavaScript", "Java", "C", "HTML", "CSS"],
+  Frontend: ["React", "Tailwind CSS"],
+  Backend: ["Node.js", "Express", "MongoDB", "REST APIs"],
+  Tools: ["Git", "GitHub", "SEO"],
 });
 
 const trimValue = (value) => (typeof value === "string" ? value.trim() : "");
@@ -88,26 +168,18 @@ const buildCollegeVariants = (collegeName, csvAliases = "") => {
   return dedupeStrings(aliases);
 };
 
-const buildFaqItems = (profile, text) => [
-  {
-    question: `Who is ${profile.fullName}?`,
-    answer: `I'm ${profile.fullName}, a ${profile.rolePrimary.toLowerCase()} and ${profile.roleAcademic.toLowerCase()} from ${profile.location}. I specialize in building scalable web applications using React, Node.js, and clean software engineering practices.`,
-  },
-  {
-    question: `Which college does ${profile.fullName} attend?`,
-    answer: `I study at ${profile.collegeName}.`,
-  },
-  {
-    question: `What can I find on the ${text.siteName}?`,
-    answer: `You'll find my featured full-stack projects, internship and freelance experience, technical skills, and the best way to contact me.`,
-  },
-];
+/** Cut at a word boundary so a meta description never ends mid-word. */
+const clip = (text, max) => {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+};
 
 export const resolveSeoConfig = (env = {}) => {
   const siteUrl = normalizeUrl(env.VITE_SITE_URL || BASE_DEFAULTS.siteUrl);
   const canonicalUrl = `${siteUrl}/`;
-  const socialImageUrl = `${siteUrl}/og-image.png`;
-  const profileImageUrl = `${siteUrl}/photo.png`;
+  const socialImageUrl = `${siteUrl}${OG_IMAGE.path}`;
+  const profileImageUrl = `${siteUrl}${PORTRAIT_IMAGE.path}`;
   const collegeName = trimValue(env.VITE_COLLEGE_NAME || BASE_DEFAULTS.collegeName);
   const collegeVariants = buildCollegeVariants(collegeName, env.VITE_COLLEGE_ALIASES || "");
   const collegeShortName =
@@ -115,6 +187,8 @@ export const resolveSeoConfig = (env = {}) => {
     collegeVariants.find((value) => /kdk/i.test(value)) ||
     collegeVariants[0] ||
     "";
+  const collegeBrief =
+    collegeVariants.find((value) => /^kdk college of engineering$/i.test(value)) || collegeName;
   const twitterHandle = trimValue(env.VITE_TWITTER_HANDLE || BASE_DEFAULTS.twitterHandle).replace(/^@/, "");
   const locale = trimValue(env.VITE_SITE_LOCALE || BASE_DEFAULTS.locale) || BASE_DEFAULTS.locale;
   const language = trimValue(env.VITE_SITE_LANGUAGE || BASE_DEFAULTS.language) || BASE_DEFAULTS.language;
@@ -145,46 +219,67 @@ export const resolveSeoConfig = (env = {}) => {
     twitterHandle,
   });
 
-  const collegeTitleSuffix = profile.collegeShortName || profile.collegeName || profile.locality;
+  /* Name first (what people search), then the role + city that
+     distinguish this Rishi Patel from every other one. ~60 chars.   */
+  const title = `${profile.fullName} | ${profile.rolePrimary} in ${profile.locality} – MERN Portfolio`;
+  const description = clip(
+    `${profile.fullName} – full-stack MERN developer in ${profile.locality}. CS student at ${collegeBrief}. See React and Node.js projects, experience and résumé.`,
+    158,
+  );
   const text = Object.freeze({
     siteName: BASE_DEFAULTS.siteName,
-    title: `${profile.fullName} Portfolio | ${profile.rolePrimary}, ${collegeTitleSuffix}`,
-    description: `Official portfolio of ${profile.fullName}, ${profile.rolePrimary.toLowerCase()} and ${profile.roleAcademic.toLowerCase()} at ${profile.collegeName}. Explore projects, skills, experience, and contact details from ${profile.location}.`,
-    socialDescription: `${profile.fullName} builds scalable full-stack products with React, Node.js, and clean software engineering practices.`,
-    pageSummary: `${profile.fullName} Portfolio highlights full-stack projects, engineering experience, and work from ${profile.collegeSearchLabel || profile.location}.`,
+    title,
+    description,
+    socialDescription: `Full-stack MERN developer in ${profile.locality} building scalable React and Node.js web apps. Browse projects, experience and résumé.`,
+    pageSummary: `${profile.fullName} Portfolio: full-stack projects, experience and skills of a MERN developer in ${profile.locality}, studying at ${profile.collegeSearchLabel || profile.location}.`,
+    h1: `${profile.fullName}, ${profile.rolePrimary} in ${profile.locality}, India`,
   });
 
-  const faqItems = buildFaqItems(profile, text);
-
+  /* Google ignores meta keywords; Bing barely reads them. Kept short and
+     relevant rather than a long stuffed list.                           */
   const keywords = dedupeStrings(
     [
       profile.fullName,
-      text.siteName,
       `${profile.fullName} portfolio`,
-      `${profile.fullName} developer`,
       `${profile.fullName} full stack developer`,
-      `${profile.fullName} software engineer`,
-      `${profile.fullName} computer science student`,
-      `${profile.fullName} ${profile.collegeName}`,
-      `${profile.fullName} ${profile.collegeShortName}`,
-      profile.collegeName,
-      ...profile.collegeVariants,
-      "KDK College portfolio",
-      "full-stack developer portfolio",
-      "software engineer portfolio",
-      "React developer portfolio",
-      "Node.js developer portfolio",
-      "MERN stack developer portfolio",
-      "web developer in Nagpur",
+      `full stack developer ${profile.locality}`,
+      `MERN stack developer ${profile.locality}`,
+      `React developer ${profile.locality}`,
+      "Node.js developer",
+      `web developer ${profile.locality}`,
+      collegeBrief,
+      "freelance web developer India",
     ].filter(Boolean),
   );
 
   const personId = `${canonicalUrl}#person`;
   const collegeId = `${canonicalUrl}#college`;
   const websiteId = `${canonicalUrl}#website`;
-  const webpageId = `${canonicalUrl}#webpage`;
   const profilePageId = `${canonicalUrl}#profile`;
-  const faqPageId = `${canonicalUrl}#faq`;
+  const projectsId = `${canonicalUrl}#featured-projects`;
+  const ogImage = {
+    "@type": "ImageObject",
+    "@id": `${canonicalUrl}#primaryimage`,
+    url: socialImageUrl,
+    width: OG_IMAGE.width,
+    height: OG_IMAGE.height,
+  };
+
+  const projectItem = (project) => {
+    const item = {
+      "@type": project.kind,
+      name: project.name,
+      description: project.description,
+      creator: { "@id": personId },
+    };
+    const url = project.selfUrl ? canonicalUrl : project.url;
+    if (url) item.url = url;
+    if (project.codeRepository) item.codeRepository = project.codeRepository;
+    if (project.language) item.programmingLanguage = project.language;
+    if (project.kind === "WebApplication") item.applicationCategory = "BusinessApplication";
+    if (project.kind === "WebApplication") item.operatingSystem = "Any (web browser)";
+    return item;
+  };
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -208,102 +303,78 @@ export const resolveSeoConfig = (env = {}) => {
         givenName: profile.givenName,
         familyName: profile.familyName,
         url: canonicalUrl,
-        image: profileImageUrl,
-        description: text.description,
-        jobTitle: profile.rolePrimary,
-        email: `mailto:${profile.email}`,
-        mainEntityOfPage: {
-          "@id": profilePageId,
+        image: {
+          "@type": "ImageObject",
+          url: profileImageUrl,
+          width: PORTRAIT_IMAGE.width,
+          height: PORTRAIT_IMAGE.height,
         },
+        description: `${profile.rolePrimary} (MERN) based in ${profile.location}, India. Computer science student at ${profile.collegeName}.`,
+        jobTitle: profile.rolePrimary,
+        hasOccupation: {
+          "@type": "Occupation",
+          name: profile.rolePrimary,
+          occupationLocation: { "@type": "City", name: profile.locality },
+          skills: "React, Node.js, Express, MongoDB, REST APIs, JavaScript",
+        },
+        email: `mailto:${profile.email}`,
+        mainEntityOfPage: { "@id": profilePageId },
         address: {
           "@type": "PostalAddress",
           addressLocality: profile.locality,
           addressRegion: profile.region,
           addressCountry: profile.countryCode,
         },
-        homeLocation: {
-          "@type": "Place",
-          name: profile.location,
-        },
-        affiliation: {
-          "@id": collegeId,
-        },
+        homeLocation: { "@type": "Place", name: profile.location },
+        affiliation: { "@id": collegeId },
         knowsAbout: [
           "Full-Stack Development",
-          "Software Engineering",
+          "MERN Stack",
           "React",
           "Node.js",
           "Express.js",
           "MongoDB",
           "REST API Development",
-          "Frontend Performance",
+          "JavaScript",
+          "Tailwind CSS",
+          "Web Performance",
+          "Search Engine Optimization",
         ],
-        sameAs: [
-          profile.githubUrl,
-          profile.linkedinUrl,
-          twitterHandle ? `https://twitter.com/${twitterHandle}` : "",
-        ].filter(Boolean),
+        sameAs: [profile.githubUrl, profile.linkedinUrl],
       },
       {
         "@type": "WebSite",
         "@id": websiteId,
         name: text.siteName,
+        alternateName: [profile.fullName],
         url: canonicalUrl,
         inLanguage: language,
-        publisher: {
-          "@id": personId,
-        },
+        publisher: { "@id": personId },
       },
-      {
-        "@type": "WebPage",
-        "@id": webpageId,
-        url: canonicalUrl,
-        name: text.title,
-        description: text.description,
-        inLanguage: language,
-        isPartOf: {
-          "@id": websiteId,
-        },
-        about: {
-          "@id": personId,
-        },
-        primaryImageOfPage: {
-          "@type": "ImageObject",
-          url: socialImageUrl,
-          width: 1895,
-          height: 911,
-        },
-        dateModified: updatedAt,
-      },
+      ogImage,
       {
         "@type": "ProfilePage",
         "@id": profilePageId,
         url: canonicalUrl,
-        name: `${profile.fullName} Profile`,
-        description: text.pageSummary,
+        name: text.title,
+        description: text.description,
         inLanguage: language,
-        isPartOf: {
-          "@id": websiteId,
-        },
-        about: {
-          "@id": personId,
-        },
-        mainEntity: {
-          "@id": personId,
-        },
+        isPartOf: { "@id": websiteId },
+        about: { "@id": personId },
+        mainEntity: { "@id": personId },
+        primaryImageOfPage: { "@id": ogImage["@id"] },
+        image: { "@id": ogImage["@id"] },
+        hasPart: { "@id": projectsId },
         dateModified: updatedAt,
       },
       {
-        "@type": "FAQPage",
-        "@id": faqPageId,
-        url: `${canonicalUrl}#profile-faq`,
-        mainEntity: faqItems.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
+        "@type": "ItemList",
+        "@id": projectsId,
+        name: `Featured projects by ${profile.fullName}`,
+        itemListElement: PROJECTS.map((project, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: projectItem(project),
         })),
       },
     ],
@@ -313,6 +384,7 @@ export const resolveSeoConfig = (env = {}) => {
     siteUrl,
     canonicalUrl,
     socialImageUrl,
+    socialImage: OG_IMAGE,
     profileImageUrl,
     locale,
     language,
@@ -327,7 +399,11 @@ export const resolveSeoConfig = (env = {}) => {
     profile,
     text,
     keywords,
-    faqItems,
+    content: {
+      projects: PROJECTS,
+      experience: EXPERIENCE,
+      skills: SKILLS,
+    },
     structuredData,
   };
 };

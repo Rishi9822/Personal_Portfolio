@@ -1,5 +1,5 @@
-import { memo, useCallback, useMemo } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { memo, useCallback, useMemo, useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 import { useFitText } from "@/hooks/useFitScale";
 import { SEO_PROFILE } from "@/lib/seo";
@@ -11,6 +11,7 @@ const INDEX_LINKS = [
   { label: "Experience", href: "#experience" },
   { label: "Stack", href: "#skills" },
   { label: "About", href: "#about" },
+  { label: "Contact", href: "#contact" },
 ];
 
 const ELSEWHERE_LINKS = [
@@ -22,6 +23,9 @@ const ELSEWHERE_LINKS = [
 
 function Footer() {
   const reduce = useReducedMotion();
+  const footerRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: footerRef, offset: ["start end", "end end"] });
+  const wordY = useTransform(scrollYProgress, [0.25, 1], ["42%", "0%"]);
   const year = useMemo(() => new Date().getFullYear(), []);
   const { boxRef, textRef, size } = useFitText({ fill: 0.985, min: 36, max: 520 });
 
@@ -30,7 +34,7 @@ function Footer() {
   }, [reduce]);
 
   return (
-    <footer className="ft">
+    <footer className="ft" ref={footerRef}>
       <div className="ed-wrap">
         <motion.div
           className="ft-rule"
@@ -46,14 +50,14 @@ function Footer() {
               Rishi Patel
             </a>
             <p>
-              Building elegant, high-performance digital experiences with modern frontend and
-              full-stack tools.
+              Full-stack developer in Nagpur. I take web products from the first wireframe to the
+              production deploy, and sweat the details in between.
             </p>
           </div>
 
           <div className="ft-cols">
             <nav aria-label="Index">
-              <h3>Index</h3>
+              <h2>Index</h2>
               <ul>
                 {INDEX_LINKS.map((link) => (
                   <li key={link.label}>
@@ -63,7 +67,7 @@ function Footer() {
               </ul>
             </nav>
             <nav aria-label="Elsewhere">
-              <h3>Elsewhere</h3>
+              <h2>Elsewhere</h2>
               <ul>
                 {ELSEWHERE_LINKS.map((link) => (
                   <li key={link.label}>
@@ -90,13 +94,13 @@ function Footer() {
         </div>
 
         <div ref={boxRef} className="ft-word-box" aria-hidden="true">
-          <span
+          <motion.span
             ref={textRef}
             className="ft-word"
-            style={size ? { fontSize: `${size}px` } : undefined}
+            style={{ ...(size ? { fontSize: `${size}px` } : null), ...(reduce ? null : { y: wordY }) }}
           >
             rishi patel
-          </span>
+          </motion.span>
         </div>
       </div>
     </footer>

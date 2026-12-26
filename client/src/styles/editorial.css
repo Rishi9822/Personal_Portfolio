@@ -195,9 +195,7 @@
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  background: hsl(var(--background) / 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: hsl(var(--background) / 0.94);
   border-bottom: 1px solid transparent;
   transition: background-color 300ms ease, border-color 300ms ease;
 }
@@ -288,6 +286,7 @@
 
 .nv-actions { display: flex; align-items: center; gap: 10px; }
 .nv-cta {
+  white-space: nowrap;
   display: none;
   align-items: center;
   gap: 10px;
@@ -1015,6 +1014,13 @@
 @media (min-width: 640px) {
   .sk-list { font-size: 26px; }
 }
+.sk-why {
+  margin: 10px 0 0;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: hsl(var(--muted-foreground));
+}
 
 /* ----------------------------- 3D keyboard ------------------------------ */
 
@@ -1522,7 +1528,7 @@
 @media (min-width: 760px) {
   .ft-cols { grid-template-columns: repeat(2, 150px); }
 }
-.ft-cols h3 {
+.ft-cols h2 {
   margin: 0 0 18px;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1600,4 +1606,129 @@
   .xp-pill i {
     animation: none !important;
   }
+}
+
+
+/* ------------------------- Parallax & scroll text ------------------------ */
+
+/* Clips sideways overflow from decorative layers (e.g. the rotating ID-badge
+   ring on phones). `clip`, unlike `hidden`, neither creates a scroll container
+   nor breaks sticky children. */
+.ed-section--clip { overflow-x: clip; }
+
+/* Experience: a rail that fills with scroll progress. */
+.xp-list { position: relative; }
+.xp-rail { display: none; }
+@media (min-width: 1100px) {
+  .xp-rail {
+    display: block;
+    position: absolute;
+    left: -40px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: hsl(var(--border));
+    list-style: none;
+  }
+  .xp-rail i {
+    position: absolute;
+    inset: 0;
+    background: hsl(var(--primary));
+    transform-origin: 50% 0;
+  }
+}
+
+/* Stack ticker between the hero and Work. */
+.mq {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid hsl(var(--border));
+  padding-block: clamp(18px, 3.2vw, 36px);
+}
+.mq-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.mq-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mq-group li {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 6.4vw, 92px);
+  line-height: 1;
+  white-space: nowrap;
+  color: hsl(var(--foreground));
+}
+.mq-group li:nth-child(even) {
+  color: transparent;
+  -webkit-text-stroke: 1px hsl(var(--foreground) / 0.55);
+}
+.mq-group li i {
+  flex: none;
+  width: 0.2em;
+  height: 0.2em;
+  margin-inline: 0.55em;
+  border-radius: 50%;
+  background: hsl(var(--primary));
+}
+
+
+/* Horizontal-parallax section titles. */
+.ed-section--band { padding-top: clamp(32px, 5vw, 72px); }
+.ed-band {
+  overflow: hidden;
+  margin-bottom: clamp(36px, 6vw, 88px);
+  user-select: none;
+  pointer-events: none;
+}
+.ed-band-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.ed-band-track span {
+  display: flex;
+  align-items: center;
+  flex: none;
+  font-family: var(--font-display);
+  font-size: clamp(76px, 15vw, 230px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px hsl(var(--foreground) / 0.5);
+}
+.ed-band-track i {
+  flex: none;
+  width: 0.14em;
+  height: 0.14em;
+  margin-inline: 0.42em;
+  border-radius: 50%;
+  background: hsl(var(--primary));
+}
+
+
+/* Sections scrolled out of view stop their infinite animations (keyboard,
+   badge, blinking dots): they cost compositor and style work for nothing. */
+.ed-section[data-offscreen] *,
+.ed-section[data-offscreen] *::before,
+.ed-section[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+/* Far from the viewport the 3D scenes are not painted at all. `visibility`
+   (unlike display or content-visibility) leaves layout untouched, so nothing
+   shifts and scroll offsets stay valid. */
+.ed-section[data-offscreen] .kb-fit,
+.ed-section[data-offscreen] .id-fit,
+.hx[data-offscreen] .hx-stage3d {
+  visibility: hidden;
 }

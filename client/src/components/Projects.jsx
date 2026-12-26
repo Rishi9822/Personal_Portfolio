@@ -14,15 +14,14 @@ const projects = [
     subtitle: "Multi-Tenant SaaS Timetable Management Platform",
     label: "Multi-tenant SaaS timetable platform",
     summary:
-      "A production-ready platform that lets schools and colleges generate conflict-free timetables. Built on a subscription-driven architecture with a Super Admin layer for cross-tenant governance and notifications.",
+      "Clashing lectures, double-booked rooms, spreadsheets patched by hand. TimeTableIQ generates conflict-free timetables instead. A multi-tenant SaaS with isolated institution data, role-based access and a Super Admin layer that governs every tenant.",
     stats: [
-      ["3 plans", "Trial · Standard · Flex"],
-      ["2 modes", "School & College data isolation"],
-      ["RBAC", "Role-based access + Super Admin"],
+      ["0 clashes", "Conflict-free timetables, generated"],
+      ["2 modes", "School and College, fully isolated data"],
+      ["3 plans", "Trial · Standard · Flex subscriptions"],
     ],
-    image: new URL("../assets/Personal1.png", import.meta.url).href,
+    image: new URL("../assets/opt/timetableiq.webp", import.meta.url).href,
     liveUrl: "https://smarttable-management.netlify.app",
-    githubUrl: "https://github.com/Rishi9822/TimeTable_Organizer",
     tags: ["React", "Node.js", "Express", "MongoDB", "RBAC"],
   },
   {
@@ -32,15 +31,15 @@ const projects = [
     subtitle: "Automated Floor Plan Generator for Irregular Plots",
     label: "Automated floor plan generator",
     summary:
-      "A full-stack CAD engine that automates residential layouts for irregular, non-standard plots. A Python core handles the geometry and constraint optimisation, served to the React front end through FastAPI.",
+      "Floor-plan tools assume a tidy rectangle. Real plots rarely are. eArchitect designs the residential layout for any irregular plot: a Python core partitions the land and optimises the space, served to a React front end through FastAPI.",
     stats: [
-      ["78–91%", "Spatial efficiency achieved"],
+      ["78–91%", "Spatial efficiency on irregular plots"],
       ["BSP", "Recursive partitioning of the plot"],
       ["Shapely", "Polygon geometry in the Python core"],
     ],
-    image: new URL("../assets/Personal3.jpg", import.meta.url).href,
+    image: new URL("../assets/opt/earchitect.webp", import.meta.url).href,
     liveUrl: "#",
-    githubUrl: "https://github.com/Rishi9822/eArchitect",
+    githubUrl: "https://github.com/Rishi9822/eArchitect-engine",
     tags: ["React", "Express", "FastAPI", "Node.js", "Tailwind"],
   },
   {
@@ -50,13 +49,13 @@ const projects = [
     subtitle: "Personal Portfolio Website",
     label: "Personal portfolio website",
     summary:
-      "The site you are on: a portfolio built to show my full-stack work, with performance, responsiveness and clean architecture as the focus.",
+      "The site you are on is also a project. The 3D keyboard and ID badge are pure CSS with no WebGL, and the SEO, sitemap and schema are generated at build time from one source of truth.",
     stats: [
-      ["SEO", "Generated meta, sitemap & structured data"],
-      ["CSS 3D", "Keyboard and ID badge, no WebGL"],
+      ["SEO", "Meta, sitemap and schema generated at build"],
+      ["CSS 3D", "Keyboard and ID badge, zero WebGL"],
       ["Vite", "React, Tailwind and Framer Motion"],
     ],
-    image: new URL("../assets/Personal2.png", import.meta.url).href,
+    image: new URL("../assets/opt/portfolio.webp", import.meta.url).href,
     liveUrl: CANONICAL_URL,
     githubUrl: "https://github.com/Rishi9822/Personal_Portfolio",
     tags: ["React", "SEO", "Tailwind", "Framer Motion"],
@@ -67,22 +66,22 @@ const clientProjects = [
   {
     id: "client-1",
     title: "Apna Kabadi Wala",
-    description: "I developed a full-stack web application for a scrap collection business, implementing online pickup booking, dynamic scrap pricing management, and an admin panel to manage orders, update rates, and monitor customer requests efficiently.",
-    image: new URL("../assets/Client1.png", import.meta.url).href,
+    description: "Scrap collection, run from one screen. Customers book a pickup online. The owner sets live scrap prices, manages orders and watches every customer request from a single admin panel.",
+    image: new URL("../assets/opt/client1.webp", import.meta.url).href,
     liveUrl: "https://apnakabadiwala.com/",
   },
   {
     id: "client-2",
     title: "Dr. Shiv Clinic",
-    description: "I developed a full-stack clinic management web application with online appointment booking and real-time status tracking. The admin panel enables appointment confirmation, cancellation, completion, holiday management, and monthly report downloads for streamlined clinic operations.",
-    image: new URL("../assets/Client2.png", import.meta.url).href,
+    description: "A clinic that runs on its own calendar. Patients book appointments online and follow their status live. Behind it, the admin panel confirms, cancels and completes visits, blocks out holidays and exports a monthly report.",
+    image: new URL("../assets/opt/client2.webp", import.meta.url).href,
     liveUrl: "https://drshivclinic.netlify.app/",
   },
   {
     id: "client-3",
     title: "Sellestial Devs",
-    description: "I developed a modern, responsive website for a software development company to showcase its services, portfolio, and technical expertise. The focus was on clean UI, smooth navigation, performance optimization, and creating a strong digital presence to attract potential clients.",
-    image: new URL("../assets/Client3.png", import.meta.url).href,
+    description: "A software company needs a site that proves it can build one. This is a fast, responsive showcase of its services and portfolio, with clean UI, smooth navigation and tuned performance, designed to win the trust of prospective clients.",
+    image: new URL("../assets/opt/client3.webp", import.meta.url).href,
     liveUrl: "https://www.sellestial.dev",
   },
 ];
@@ -159,7 +158,7 @@ const ProjectDetails = memo(function ProjectDetails({ project }) {
           {primary.label}
           <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
         </a>
-        {hasLive ? (
+        {hasLive && project.githubUrl ? (
           <a className="pj-source" href={project.githubUrl} target="_blank" rel="noopener noreferrer">
             <Github size={16} strokeWidth={1.6} aria-hidden="true" />
             Source
@@ -210,7 +209,7 @@ const StickyCard = memo(function StickyCard({
         <div className="pj-shot">
           <img
             src={project.image}
-            alt={`${project.title} screenshot`}
+            alt={`${project.title}: ${project.label ?? "project"} built by Rishi Patel (screenshot)`}
             loading={isPriorityImage ? "eager" : "lazy"}
             decoding="async"
             fetchPriority={isPriorityImage ? "high" : "auto"}
@@ -309,7 +308,7 @@ const Projects = () => {
         <div className="ed-wrap" style={{ paddingTop: "clamp(88px, 10vw, 148px)" }}>
           <SectionLabel index="02" label="Work" />
           <div className="pj-head">
-            <WordReveal text="Featured projects." className="ed-h2" />
+            <WordReveal text="Work that ships." className="ed-h2" />
             <p className="pj-hint">
               Scroll to explore my work
               <ArrowRight size={14} strokeWidth={1.6} aria-hidden="true" style={{ transform: "rotate(90deg)" }} />
@@ -406,7 +405,7 @@ const Projects = () => {
           </p>
           <div className="pj-head">
             <WordReveal id="client-title" text="Built for clients." className="ed-h2" />
-            <p className="pj-hint">A few highlights from recent collaborations.</p>
+            <p className="pj-hint">Live sites doing real work for real businesses.</p>
           </div>
           <TestimonialsCard
             items={clientProjects}

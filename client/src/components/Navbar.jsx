@@ -10,7 +10,7 @@ const navLinks = [
   { name: "Work", num: "02", href: "#projects" },
   { name: "Experience", num: "03", href: "#experience" },
   { name: "Stack", num: "04", href: "#skills" },
-  { name: "About", num: "06", href: "#about" },
+  { name: "About", num: "05", href: "#about" },
 ];
 
 const observedIds = ["home", "contact", ...navLinks.map((link) => link.href.slice(1))];
@@ -188,7 +188,7 @@ const Navbar = () => {
       >
         <div className="ed-wrap nv-row">
           {/* Wordmark */}
-          <a href="#home" className="nv-brand" aria-label="Rishi Patel, back to top">
+          <a href="#home" className="nv-brand" aria-label="RP Rishi Patel, back to top">
             <span className="nv-mark" aria-hidden="true">RP</span>
             <span className="nv-name">Rishi Patel</span>
           </a>

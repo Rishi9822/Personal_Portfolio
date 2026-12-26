@@ -1,127 +1,147 @@
-import { memo, useMemo } from "react";
-import { FullScreenScrollFX } from "@/components/ui/full-screen-scroll-fx";
-import heroBg1 from "@/assets/1.webp";
-import heroBg2 from "@/assets/2.jpg";
-import heroBg3 from "@/assets/3.webp";
-import heroBg4 from "@/assets/4.webp";
-import { SEO_PROFILE } from "@/lib/seo";
+import { memo, useEffect, useMemo, useRef } from "react";
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+
 const resumeUrl = new URL("../assets/Rishi Patel Resume.pdf", import.meta.url).href;
 
+/* One word of the name. The front face holds the real text; the depth is
+   a stack of empty layers whose text comes from CSS, so it is read once. */
+function Word({ text, layers, late, pull = 0 }) {
+  const first = text.slice(0, 1);
+  const rest = text.slice(1);
+  return (
+    <span className={late ? "hx-word hx-word-b" : "hx-word"} style={{ "--pull": `${pull}em` }}>
+      {Array.from({ length: layers }, (_, i) => {
+        const k = layers - i; // deepest first
+        return (
+          <i
+            key={k}
+            className="hx-ex"
+            aria-hidden="true"
+            data-a={first}
+            data-b={rest}
+            style={{
+              transform: `translateZ(${-k * 7}px)`,
+              color: `hsl(11 78% ${Math.max(20, 50 - k * 3.4)}%)`,
+            }}
+          />
+        );
+      })}
+      <span className="hx-face">
+        <span className="hx-k">{first}</span>
+        {rest}
+      </span>
+    </span>
+  );
+}
+
 const Hero = () => {
-  const collegeSnippet = SEO_PROFILE.collegeName ? ` at ${SEO_PROFILE.collegeName}` : "";
+  const reduce = useReducedMotion();
+  const sectionRef = useRef(null);
 
-  const fxSections = useMemo(
-    () => [
-      {
-        leftLabel: "Architect",
-        title: "Scalable Full-Stack Systems",
-        rightLabel: "Deliver",
-        background: heroBg1,
-        imageStyle: {
-          filter: "brightness(2.1) contrast(1.18) saturate(1.1)",
-        },
-        overlayStyle: { background: "rgba(0,0,0,0.16)" },
-      },
-      {
-        leftLabel: "Engineer",
-        title: "Production-Ready Applications",
-        rightLabel: "Deploy",
-        background: heroBg2,
-        imageStyle: {
-          filter: "brightness(1.8) contrast(1.15) saturate(1.08)",
-        },
-        overlayStyle: { background: "rgba(0,0,0,0.2)" },
-      },
-      {
-        leftLabel: "Optimize",
-        title: "High-Performance Platforms",
-        rightLabel: "Scale",
-        background: heroBg3,
-      },
-      {
-        leftLabel: "Iterate",
-        title: "Clean & Maintainable Code",
-        rightLabel: "Evolve",
-        background: heroBg4,
-      },
-    ],
-    []
-  );
+  const layers = useMemo(() => {
+    if (typeof window === "undefined") return 6;
+    const cores = navigator.hardwareConcurrency ?? 8;
+    const memory = navigator.deviceMemory ?? 8;
+    return window.innerWidth < 720 || cores <= 4 || memory <= 4 ? 4 : 8;
+  }, []);
 
-  const heroHeader = useMemo(
-    () => (
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 text-center normal-case">
-        <span className="text-xs tracking-[0.45em] text-muted-foreground">HELLO, I AM</span>
-        <h1 className="text-[clamp(1.6rem,3.6vw,3.2rem)] font-display font-black leading-tight tracking-[-0.02em] text-foreground">
-          Rishi Patel
-        </h1>
-        <p className="mx-auto max-w-2xl text-center text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed">
-          Full-stack developer and computer science student
-          {collegeSnippet} focused on building fast, elegant, and scalable digital
-          products.
-        </p>
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href={resumeUrl}
-            className="inline-flex items-center gap-2 rounded-full bg-[hsl(var(--button))] text-[hsl(var(--button-foreground))] border border-border px-5 py-2.5 text-sm font-semibold transition-all duration-200 hover:bg-[hsl(var(--button-hover))]"
-          >
-            Resume
-          </a>
-          <a
-            href="#contact"
-            className="inline-flex items-center gap-2 rounded-full border border-border text-foreground bg-card px-5 py-2.5 text-sm font-semibold transition-colors duration-200 hover:bg-hover"
-          >
-            Connect
-          </a>
-        </div>
-      </div>
-    ),
-    [collegeSnippet]
-  );
+  /* Pointer position (-1..1), eased. */
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 60, damping: 20, mass: 0.9 });
+  const sy = useSpring(my, { stiffness: 60, damping: 20, mass: 0.9 });
+  // Resting angle is slightly off-axis so the depth reads even without a mouse.
+  const rotY = useTransform(sx, [-1, 1], [-13, 3]);
+  const rotX = useTransform(sy, [-1, 1], [7, -1]);
 
-  const heroFooter = useMemo(() => <div>Selected Highlights</div>, []);
+  /* As the hero scrolls away the name tips back and recedes. */
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const tip = useTransform(scrollYProgress, [0, 1], [0, 26], { clamp: true });
+  const back = useTransform(scrollYProgress, [0, 1], [0, -260], { clamp: true });
+  /* Parallax: each layer sinks at its own rate, so name, copy and buttons
+     separate as you scroll. The farther back, the slower it moves. */
+  const eyebrowY = useTransform(scrollYProgress, [0, 1], [0, 70], { clamp: true });
+  const nameY = useTransform(scrollYProgress, [0, 1], [0, 300], { clamp: true });
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, 150], { clamp: true });
+  const copyFade = useTransform(scrollYProgress, [0.08, 0.5], [1, 0], { clamp: true });
 
-  const fxSizes = useMemo(
-    () => ({
-      header: "clamp(1rem, 2.4vw, 2rem)",
-      title: "clamp(1.4rem, 3.4vw, 2.8rem)",
-      footer: "clamp(0.8rem, 1.6vw, 1.2rem)",
-      item: "clamp(0.65rem, 0.9vw, 0.95rem)",
-    }),
-    []
-  );
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return undefined;
 
-  const fxDurations = useMemo(() => ({ change: 0.7, snap: 800 }), []);
+    // Safety net: never leave the entrance animation waiting on the loader.
+    const readyTimer = window.setTimeout(() => {
+      document.documentElement.dataset.ready = "1";
+      document.documentElement.dataset.settled = "1";
+    }, 8000);
 
-  const fxColors = useMemo(
-    () => ({
-      text: "rgba(237,230,214,0.92)",
-      overlay: "rgba(18,17,14,0.45)",
-      pageBg: "#12110E",
-      stageBg: "#1A1814",
-    }),
-    []
-  );
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (reduce || !finePointer) {
+      return () => window.clearTimeout(readyTimer);
+    }
+    const onMove = (e) => {
+      mx.set((e.clientX / window.innerWidth) * 2 - 1);
+      my.set((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    // Only listen while the hero is on screen: once it has scrolled away the
+    // tilt (16 large 3D layers) would otherwise re-render on every mouse move.
+    let listening = false;
+    const setListening = (on) => {
+      if (on === listening) return;
+      listening = on;
+      if (on) window.addEventListener("pointermove", onMove, { passive: true });
+      else window.removeEventListener("pointermove", onMove);
+    };
+    const observer = new IntersectionObserver(([entry]) => setListening(entry.isIntersecting));
+    observer.observe(el);
+    return () => {
+      window.clearTimeout(readyTimer);
+      observer.disconnect();
+      setListening(false);
+    };
+  }, [reduce, mx, my]);
+
+  /* Reduced motion: fixed resting angle, no tracking. */
+  const style = reduce ? { rotateX: 5, rotateY: -8 } : { rotateX: rotX, rotateY: rotY };
 
   return (
-    <section id="home" tabIndex="-1" className="relative overflow-hidden">
-      <FullScreenScrollFX
-        sections={fxSections}
-        header={heroHeader}
-        footer={heroFooter}
-        showProgress
-        showEnd={false}
-        smoothScroll
-        fontFamily='var(--font-display)'
-        topPadding={4}
-        sizes={fxSizes}
-        durations={fxDurations}
-        colors={fxColors}
-        className="bg-background text-foreground"
-      />
+    <section id="home" ref={sectionRef} className="hx" aria-label="Introduction">
+      <div className="ed-wrap hx-inner">
+        <motion.div style={reduce ? undefined : { y: eyebrowY }}>
+          <p className="hx-eyebrow hx-in" style={{ "--d": "0.15s" }}>
+            <span>(01)</span> Portfolio <i aria-hidden="true" /> Nagpur, IN
+          </p>
+        </motion.div>
+
+        <div className="hx-stage3d">
+          <motion.div className="hx-tip" style={reduce ? undefined : { rotateX: tip, z: back, y: nameY }}>
+            <motion.div className="hx-name" style={style}>
+              <h1 className="hx-h1">
+                <Word text="Rishi" layers={layers} /> <Word text="Patel" layers={layers} late pull={-0.045} />
+                <span className="sr-only">, Full-Stack Developer in Nagpur, India</span>
+              </h1>
+            </motion.div>
+          </motion.div>
+        </div>
+
+        <motion.div className="hx-copy" style={reduce ? undefined : { y: copyY, opacity: copyFade }}>
+        <p className="hx-lede hx-in" style={{ "--d": "0.75s" }}>
+          Full-stack developer in Nagpur. I turn ideas into fast, scalable web apps: React in front, Node.js and MongoDB behind.
+        </p>
+
+        <div className="hx-cta hx-in" style={{ "--d": "0.9s" }}>
+          <a href="#projects" className="hx-btn hx-btn-solid">
+            View my work <ArrowDown size={16} aria-hidden="true" />
+          </a>
+          <a href={resumeUrl} className="hx-btn hx-btn-line" target="_blank" rel="noopener noreferrer">
+            Résumé <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+        </motion.div>
+      </div>
     </section>
   );
 };
 
 export default memo(Hero);
-
